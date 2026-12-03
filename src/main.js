@@ -56,6 +56,8 @@ const icon = {
   bot: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 4v4"/><circle cx="9" cy="14" r="1.2" fill="currentColor"/><circle cx="15" cy="14" r="1.2" fill="currentColor"/></svg>',
   plus: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
   edit: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>',
+  moon: '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>',
+  sun: '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>',
   check: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>',
 };
 
@@ -67,6 +69,14 @@ const logo = (size = 'lg') => `
     <img class="logo-img dark" src="./img/logo-dark.webp" alt="" aria-hidden="true">
   </h1>`;
 
+// پوسته: روشن پیش‌فرض است؛ تاریک فقط با انتخاب خود بازیکن
+const isDark = () => document.documentElement.dataset.theme === 'dark';
+function applyTheme(t) {
+  document.documentElement.dataset.theme = t === 'dark' ? 'dark' : 'light';
+  document.querySelector('meta[name=theme-color]')?.setAttribute('content', t === 'dark' ? '#0E1A26' : '#EEF4F3');
+}
+applyTheme(lsGet('radpa.theme', 'light'));
+const themeBtn = () => `<button class="icon-btn" data-act="theme" aria-label="${isDark() ? 'حالت روشن' : 'حالت تاریک'}">${isDark() ? icon.sun : icon.moon}</button>`;
 const muteBtn = () => `<button class="icon-btn" data-act="mute" aria-label="صدا">${isMuted() ? icon.mute : icon.sound}</button>`;
 
 // آواتار: یا شکلک، یا تصویر اختصاصی با پیشوند img:
@@ -92,6 +102,7 @@ function viewHome() {
   return `
   <section class="screen home" data-key="home">
     <header class="home-head">
+      <div class="home-tools">${themeBtn()}</div>
       ${logo('lg')}
       <p class="tagline">یک کلمه بگو، سرنخ را برسان.</p>
     </header>
@@ -225,7 +236,7 @@ function viewLobby() {
       <button class="icon-btn" data-act="leave" aria-label="خروج">${icon.back}</button>
       ${logo('sm')}
       <span class="spacer"></span>
-      ${muteBtn()}
+      ${themeBtn()}${muteBtn()}
     </div>
 
     <div class="card room">
@@ -547,7 +558,7 @@ function viewGame() {
     <div class="topbar">
       <button class="icon-btn" data-act="leave" aria-label="خروج">${icon.back}</button>
       ${scoreboard()}
-      ${muteBtn()}
+      ${themeBtn()}${muteBtn()}
     </div>
     ${guesserBar(t)}
     ${timer(t.deadline, deadlineTotal)}
@@ -667,6 +678,7 @@ const actions = {
   set: (v, el) => session.hostDo((g) => g.updateSettings({ [el.dataset.k]: Number(v) })),
   bot: (v) => { play('join'); session.hostDo((g) => g.addBot(Number(v))); },
   mute: () => { toggleMute(); },
+  theme: () => { const t = isDark() ? 'light' : 'dark'; applyTheme(t); lsSet('radpa.theme', t); },
   pick: (v) => { play('select'); buzz(10); session.act({ type: 'pick', index: Number(v) }); },
   pickok: () => { play('submit'); session.act({ type: 'pickok' }); },
   pickundo: () => session.act({ type: 'pickundo' }),
@@ -772,6 +784,18 @@ setInterval(() => {
 render();
 
 if (params.get('net') === 'local') window.__radpa = session;
+
+// تمام‌صفحه: در مرورگر با اولین لمس (برنامه‌ی نصب‌شده و اندروید خودشان تمام‌صفحه‌اند)
+const standalone = matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches || navigator.standalone;
+if (!window.Capacitor?.isNativePlatform?.() && !standalone) {
+  const goFull = () => {
+    const el = document.documentElement;
+    if (document.fullscreenElement || document.webkitFullscreenElement) return;
+    const req = el.requestFullscreen || el.webkitRequestFullscreen;
+    if (req) Promise.resolve(req.call(el, { navigationUI: 'hide' })).catch(() => {});
+  };
+  addEventListener('pointerup', goFull, { passive: true });
+}
 
 // نسخه‌ی وب نصب‌شدنی (PWA) — فقط در مرورگر، نه داخل برنامه‌ی اندروید
 if ('serviceWorker' in navigator && !window.Capacitor?.isNativePlatform?.() && location.protocol === 'https:') {
