@@ -1,35 +1,42 @@
 :root {
-  --bg: #F6F4EF;
+  /* طرح «کاشی» — فیروزه‌ای و آجری برای دو تیم، لاجوردی برای دکمه، طلایی برای واژه */
+  --bg: #EEF4F3;
   --card: #FFFFFF;
-  --ink: #1B1B1F;
-  --ink-2: #3A3A40;
-  --muted: #7C7A80;
-  --line: #E8E4DC;
-  --soft: #EFECE5;
-  --a: #3D6BFF;
-  --a-soft: #E6ECFF;
-  --b: #FF7A45;
-  --b-soft: #FFEDE4;
-  --ok: #17A673;
-  --ok-soft: #E1F5EC;
-  --bad: #E5484D;
-  --bad-soft: #FDE8E8;
-  --c1: #7C5CFF; --c1-soft: #EEEAFF;
-  --c2: #0FA3A3; --c2-soft: #DFF5F4;
-  --c3: #F2A100; --c3-soft: #FFF3D6;
-  --shadow: 0 1px 2px rgba(20, 20, 30, .04), 0 8px 24px rgba(20, 20, 30, .06);
+  --ink: #12263A;
+  --ink-2: #2C4256;
+  --muted: #5E7180;
+  --line: #D6E3E1;
+  --soft: #E4EEEC;
+  --a: #0B8F94;
+  --a-soft: #DDF1F0;
+  --b: #E0662E;
+  --b-soft: #FCE7DC;
+  --ok: #1E9E6A;
+  --ok-soft: #DDF3E9;
+  --bad: #C8372D;
+  --bad-soft: #FBE3E1;
+  --lapis: #1E3A8A;
+  --lapis-ink: #FFFFFF;
+  --gold: #E9B23A;
+  --tile: rgba(11, 143, 148, .055);
+  --c1: #0B8F94; --c1-soft: #DDF1F0;
+  --c2: #0B8F94; --c2-soft: #DDF1F0;
+  --c3: #0B8F94; --c3-soft: #DDF1F0;
+  --shadow: 0 1px 2px rgba(18, 38, 58, .05), 0 6px 18px rgba(18, 38, 58, .06);
   --r: 20px;
+  --disp: 'Lalezar', 'Vazirmatn', system-ui, sans-serif;
   --spring: cubic-bezier(.34, 1.56, .64, 1);
   --ease: cubic-bezier(.22, 1, .36, 1);
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #111113; --card: #1B1B1E; --ink: #F3F1EC; --ink-2: #D6D4CF; --muted: #96949B;
-    --line: #2A2A2F; --soft: #232327;
-    --a: #6E8FFF; --a-soft: #1E2645; --b: #FF8F5E; --b-soft: #3A2318;
-    --ok: #3CCB91; --ok-soft: #12302A; --bad: #FF6B6F; --bad-soft: #3A1A1C;
-    --c1: #9D86FF; --c1-soft: #251F42; --c2: #35C6C2; --c2-soft: #12302F; --c3: #FFC043; --c3-soft: #3A2E12;
+    --bg: #0E1A26; --card: #16263A; --ink: #EAF2F1; --ink-2: #C9D6DA; --muted: #8FA3B2;
+    --line: #24384C; --soft: #1C2F44;
+    --a: #2BB8BD; --a-soft: #10333A; --b: #F07D45; --b-soft: #3A2116;
+    --ok: #3CC48A; --ok-soft: #12302A; --bad: #FF6B60; --bad-soft: #3A1A1C;
+    --lapis: #3558C8; --gold: #F2C14E; --tile: rgba(43, 184, 189, .05);
+    --c1: #2BB8BD; --c1-soft: #10333A; --c2: #2BB8BD; --c2-soft: #10333A; --c3: #2BB8BD; --c3-soft: #10333A;
     --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 8px 24px rgba(0, 0, 0, .25);
     color-scheme: dark;
   }
@@ -399,3 +406,178 @@ input::placeholder { color: var(--muted); opacity: .7; }
 .guess-card.ok b { color: var(--ok); }
 .guess-card.no { box-shadow: 0 0 0 3px var(--bad), var(--shadow); }
 .guess-card.no b { color: var(--bad); }
+
+
+/* ======================================================
+   طرح کاشی — لایه‌ی ظاهری
+   ====================================================== */
+body {
+  background-color: var(--bg);
+  background-image: conic-gradient(from 45deg at 50% 50%, var(--tile) 0 25%, transparent 0 50%, var(--tile) 0 75%, transparent 0);
+  background-size: 32px 32px;
+  background-attachment: fixed;
+}
+@media (prefers-reduced-motion: no-preference) {
+  body { animation: tileDrift 60s linear infinite; }
+}
+@keyframes tileDrift { to { background-position: 64px 64px; } }
+
+/* فونت نمایشی */
+h1, h2, .center-block h2, .result h2, .winner h1, .join-title, .team-head, .code-big, .score b, .round b,
+.timer-num, .word-card b, .word-strip b, .option b, .clue-text, .clue-box input, .clue-box.sent b,
+.guess-card b, .final, .stepper-ctl b, .btn.big, .btn.primary, .sheet h2, .awards-title {
+  font-family: var(--disp); font-weight: 400; letter-spacing: 0;
+}
+
+/* لوگو */
+.logo { gap: 8px; color: var(--lapis); }
+.logo-word { font-family: var(--disp); font-weight: 400; line-height: 1.1; }
+.logo-lg .logo-word { font-size: 60px; }
+.logo-sm .logo-word { font-size: 26px; }
+.yarn { color: var(--b); flex: none; width: 1em; height: 1em; }
+.logo-lg .yarn { width: 40px; height: 40px; animation: yarnIn .9s var(--spring) both .1s; }
+.logo-sm .yarn { width: 20px; height: 20px; }
+.yarn-tail { stroke-dasharray: 20; stroke-dashoffset: 20; animation: tail 1s var(--ease) forwards .6s; }
+@keyframes yarnIn { 0% { transform: translateY(-40px) rotate(-200deg); opacity: 0; } 60% { opacity: 1; } 100% { transform: none; } }
+@keyframes tail { to { stroke-dashoffset: 0; } }
+@media (prefers-color-scheme: dark) { .logo { color: var(--ink); } }
+
+/* دکمه‌ها */
+.btn.primary { background: var(--lapis); color: var(--lapis-ink); box-shadow: inset 0 -4px 0 rgba(0, 0, 0, .2); }
+.btn.primary.big { font-size: 23px; }
+.btn.primary.warm, .btn.primary.tc-1 { background: var(--b); }
+.btn.primary.tc-0 { background: var(--a); }
+.btn.ghost { background: var(--card); box-shadow: inset 0 0 0 2px var(--line); }
+.btn:disabled { opacity: 1; background: var(--soft) !important; color: var(--muted) !important; box-shadow: none !important; }
+.icon-btn { box-shadow: none; border: 1px solid var(--line); }
+.card { box-shadow: none; border: 1px solid var(--line); }
+input:focus { border-color: var(--a); box-shadow: 0 0 0 4px color-mix(in srgb, var(--a) 15%, transparent); }
+
+/* خانه */
+.home-head { padding-top: 24px; }
+.avatar.on { background: var(--b-soft); box-shadow: inset 0 0 0 2px var(--b); }
+.join-card { border: 2px solid color-mix(in srgb, var(--b) 45%, transparent); }
+.join-card.ready { box-shadow: 0 0 0 4px color-mix(in srgb, var(--b) 18%, transparent); border-color: var(--b); }
+.join-title { color: var(--b); font-size: 22px; }
+.join-card .code-input { border: 2px dashed var(--b); background: var(--b-soft); font-family: var(--disp); font-weight: 400; font-size: 34px; }
+.join-card .code-input::placeholder { font-family: 'Vazirmatn', sans-serif; font-size: 16px; }
+.join-card .code-input:focus { box-shadow: 0 0 0 4px color-mix(in srgb, var(--b) 18%, transparent); }
+.resume { background: var(--gold); color: #12263A; border: 0; font-weight: 700; }
+.sheet h2 { color: var(--lapis); font-size: 28px; }
+.rules b { color: var(--b); }
+
+/* لابی */
+.code-big { font-size: 52px; }
+.qr { background: #fff; border: 1px solid var(--line); }
+.team { box-shadow: none; }
+.team-0 { background: var(--a-soft); }
+.team-1 { background: var(--b-soft); }
+.team-head { font-size: 21px; line-height: 1.2; }
+.team-0 .team-head { color: var(--a); }
+.team-1 .team-head { color: var(--b); }
+.team-head .dot { display: none; }
+.chip { background: var(--card); }
+.team-0 .chip.me, .team-1 .chip.me { background: var(--card); box-shadow: inset 0 0 0 2px var(--lapis); }
+.crown { color: var(--gold); }
+.add-bot { border-color: color-mix(in srgb, var(--ink) 15%, transparent); }
+.stepper-ctl b { font-size: 22px; }
+
+/* نوار امتیاز و حدس‌زن */
+.score { box-shadow: none; border: 2px solid transparent; }
+.score.team-0 { color: var(--a); }
+.score.team-1 { color: var(--b); }
+.score b { font-size: 26px; }
+.score.active.team-0 { box-shadow: none; border-color: var(--a); background: var(--a-soft); }
+.score.active.team-1 { box-shadow: none; border-color: var(--b); background: var(--b-soft); }
+.guesser-bar { justify-content: flex-start; }
+.guesser-bar.team-0 { color: var(--a); }
+.guesser-bar.team-1 { color: var(--b); }
+.guesser-bar b { color: var(--ink) !important; }
+.gb-label, .gb-team { color: inherit; font-weight: 700; }
+.gb-team { margin-inline-start: auto; }
+.gb-team::before { content: none; }
+.guesser-bar.me { background: var(--lapis); color: #cdd8ff; }
+.guesser-bar.me b { color: var(--gold) !important; }
+
+/* تایمر */
+.timer-bar { height: 10px; background: var(--line); }
+.timer-bar span { background: linear-gradient(90deg, var(--gold), var(--b)); }
+.timer-num { font-size: 24px; }
+
+/* واژه */
+.word-card, .word-strip, .word-strip.opt-0, .word-strip.opt-1, .word-strip.opt-2 { background: var(--lapis); color: #cdd8ff; box-shadow: none !important; }
+.word-card .muted, .word-strip span { color: #cdd8ff; opacity: .85; }
+.word-card b, .word-strip b { color: var(--gold); }
+.word-card b { font-size: 50px; }
+.word-strip b { font-size: 36px; }
+
+/* انتخاب واژه */
+.option, .opt-0, .opt-1, .opt-2 { background: var(--card); color: var(--ink); border: 3px solid var(--line); }
+.option b { font-size: 44px; }
+.option.on { border-color: var(--a); background: var(--a-soft); color: var(--ink); box-shadow: 0 10px 24px color-mix(in srgb, var(--a) 20%, transparent); }
+.option .tick { background: var(--a); }
+.option .tick svg { color: #fff; }
+
+/* کادر سرنخ */
+.clue-box { border-color: color-mix(in srgb, var(--a) 55%, transparent); box-shadow: none; }
+.clue-box:focus-within { border-color: var(--a); box-shadow: 0 0 0 6px color-mix(in srgb, var(--a) 14%, transparent); }
+.clue-box input { font-size: clamp(48px, 15vw, 72px); }
+.clue-box.sent { border-style: dashed; border-color: var(--ok); }
+.clue-box.sent b { font-size: clamp(48px, 15vw, 72px); }
+
+/* سرنخ‌ها: فهرست یک‌ستونه با اسم نویسنده */
+.clues { grid-template-columns: 1fr; gap: 8px; }
+.clue > button, .clue > div {
+  flex-direction: row; justify-content: flex-start; gap: 10px; min-height: 60px; padding: 8px 16px;
+  box-shadow: none; border: 1px solid var(--line); text-align: start;
+}
+.clue-text { flex: 0 1 auto; font-size: 32px; line-height: 1.25; }
+.clue em { margin-inline-start: auto; }
+.clue em ~ small.by { margin-inline-start: 0; }
+.clue small.by { margin-inline-start: auto; }
+.clue small.by { order: 3; background: var(--soft); border-radius: 99px; padding: 2px 10px 2px 6px; }
+.clue.dup .clue-text { color: var(--bad); }
+.clue.dup .clue-text::after { transform: scaleX(1); background: var(--bad); }
+.clue.removed:not(.dup) > * { background: var(--b-soft); }
+.clue.removed:not(.dup) .clue-text { color: var(--b); opacity: .7; }
+.clue.removed:not(.dup) .clue-text::after { background: var(--b); }
+.clue.mine > button { border: 2px solid var(--b); background: var(--b-soft); }
+.clue.mine:not(.removed) .clue-text::after { background: var(--b); }
+.t-dup { background: var(--bad-soft); color: var(--bad); }
+.t-rm, .t-part { background: var(--b-soft); color: var(--b); }
+
+/* حدس */
+.guess-card { box-shadow: none; border: 2px solid var(--line); }
+.guess-card b { font-size: 58px; }
+.guess-card.ok { box-shadow: none; border-color: var(--ok); background: var(--ok-soft); }
+.guess-card.no { box-shadow: none; border-color: var(--bad); background: var(--bad-soft); }
+.vote { font-family: var(--disp); font-weight: 400; font-size: 24px; background: var(--card); border: 2px solid; }
+.vote.ok { color: var(--ok); border-color: var(--ok); }
+.vote.no { color: var(--bad); border-color: var(--bad); }
+.vote.ok.on, .vote.no.on { color: #fff; box-shadow: inset 0 -4px 0 rgba(0, 0, 0, .2); }
+
+/* نتیجه */
+.result.win { background: var(--ok); color: #fff; overflow: hidden; }
+.result.lose { background: var(--ink); color: var(--bg); }
+.result h2 { font-size: 40px; }
+.result.win::before, .result.win::after { content: ''; position: absolute; width: 130px; height: 130px; border-radius: 50%; border: 14px dotted rgba(255, 255, 255, .22); top: -60px; left: -40px; animation: spin 12s linear infinite; }
+.result.win::after { top: auto; bottom: -70px; left: auto; right: -40px; animation-direction: reverse; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.burst i:nth-child(odd) { background: var(--gold); }
+
+/* پایان */
+.winner { box-shadow: none; border: 1px solid var(--line); }
+.winner.team-0 { background: var(--a); border: 0; }
+.winner.team-1 { background: var(--b); border: 0; }
+.winner.team-0 h1, .winner.team-1 h1 { color: #fff; }
+.winner h1 { font-size: 40px; }
+.winner .final { color: var(--gold); font-size: 52px; }
+.winner.team-0 .final, .winner.team-1 .final { color: #FFE8A8; }
+.winner .final span { color: inherit; opacity: .6; }
+.awards li { box-shadow: none; border: 1px solid var(--line); }
+.awards .av { width: 44px; height: 44px; border-radius: 50%; background: var(--gold); display: grid; place-items: center; font-size: 24px; box-shadow: inset 0 -3px 0 rgba(0, 0, 0, .15); }
+
+/* لایه‌ها */
+.banner { background: var(--gold); color: #12263A; font-weight: 700; }
+.status li { background: var(--card); border: 1px solid var(--line); }
+.status li.done { border-color: color-mix(in srgb, var(--ok) 35%, transparent); }

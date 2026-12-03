@@ -1,3 +1,4 @@
+import '@fontsource/lalezar/arabic-400.css';
 import '@fontsource/vazirmatn/400.css';
 import '@fontsource/vazirmatn/500.css';
 import '@fontsource/vazirmatn/700.css';
@@ -18,7 +19,7 @@ const AVATARS = [
   '😎', '🤠', '🥸', '🤓', '😈', '👻', '👽', '🤡', '🧙', '🧛', '🧜', '🥷', '👑', '🎩', '🌵', '🌻',
   '🍉', '🍕', '🍩', '🌶️', '🥑', '🍄', '⚽', '🎸', '🎲', '🚀', '⭐', '🔥', '🌈', '💎', '🪐', '☕',
 ];
-const TEAM = ['آبی', 'نارنجی'];
+const TEAM = ['فیروزه', 'آجری'];
 const FA = '۰۱۲۳۴۵۶۷۸۹';
 const fa = (n) => String(n).replace(/\d/g, (d) => FA[d]);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -58,10 +59,10 @@ const icon = {
   check: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>',
 };
 
+const YARN = '<svg class="yarn" viewBox="0 0 32 32" aria-hidden="true"><circle cx="13" cy="13" r="10" fill="currentColor"/><path d="M6 9.5c4 2 10 2 14-1M4.5 15c5 2.5 12 2.5 17-1M8 20.5c3 1.2 8 1 11-1" stroke="#fff" stroke-opacity=".5" stroke-width="1.4" fill="none" stroke-linecap="round"/><path class="yarn-tail" d="M20 21c3 3 1 6 4 7s5-2 6-1" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>';
 const logo = (size = 'lg') => `
-  <div class="logo logo-${size}" aria-label="ردپا">
-    <span class="steps"><i></i><i></i><i></i></span>
-    <span class="logo-word">ردپا</span>
+  <div class="logo logo-${size}" aria-label="تک‌سرنخ">
+    <span class="logo-word">تک‌سرنخ</span>${YARN}
   </div>`;
 
 const muteBtn = () => `<button class="icon-btn" data-act="mute" aria-label="صدا">${isMuted() ? icon.mute : icon.sound}</button>`;
@@ -85,7 +86,7 @@ function viewHome() {
   <section class="screen home" data-key="home">
     <header class="home-head">
       ${logo('lg')}
-      <p class="tagline">یک کلمه بگو، ردش را بگیر.</p>
+      <p class="tagline">یک کلمه بگو، سرنخ را برسان.</p>
     </header>
 
     <div class="card stack">
@@ -105,7 +106,7 @@ function viewHome() {
     <div class="card stack join-card ${hasCode ? 'ready' : ''}">
       <h3 class="join-title">ورود به اتاق دوستان</h3>
       <input id="code" class="code-input digits" data-model="code" inputmode="numeric" maxlength="4" placeholder="کد ۴ رقمی اتاق" value="${esc(fa(ui.code))}">
-      <button class="btn primary big" data-act="join" ${ui.busy || !hasCode ? 'disabled' : ''}>ورود به اتاق</button>
+      <button class="btn primary big warm" data-act="join" ${ui.busy || !hasCode ? 'disabled' : ''}>ورود به اتاق</button>
     </div>
 
     <div class="or"><span>یا اگر میزبانی</span></div>
@@ -123,7 +124,7 @@ function viewRules() {
   return `
   <div class="overlay" data-act="rules-close" data-key="rules">
     <div class="sheet" data-stop>
-      <h2>قانون‌های ردپا</h2>
+      <h2>قانون‌های تک‌سرنخ</h2>
       <ol class="rules">
         <li>بازیکن‌ها دو تیم می‌شوند. در هر نوبت، یک نفر از یک تیم <b>حدس‌زن</b> است و واژه را نمی‌بیند. تا همه‌ی اعضای تیم یک‌بار حدس نزده‌اند، کسی دوباره حدس‌زن نمی‌شود.</li>
         <li>هم‌تیمی‌هایش واژه را می‌بینند و هر کدام <b>فقط یک کلمه</b> سرنخ می‌نویسند.</li>
@@ -379,7 +380,7 @@ function viewFilter(t, r) {
       ${statusRow(opp, (p) => t.confirms.includes(p.id))}
       ${confirmed
         ? `<button class="btn ghost big" data-act="unconfirm">منتظر بقیه… (برگرد و تغییر بده)</button>`
-        : `<button class="btn primary big" data-act="confirm">تأیید</button>`}`;
+        : `<button class="btn primary big tc-${1 - t.team}" data-act="confirm">تأیید</button>`}`;
   }
   return `
     <p class="role-line">تیم ${TEAM[1 - t.team]} دارد سرنخ‌ها را خط می‌زند</p>
@@ -610,9 +611,9 @@ const actions = {
   share: async () => {
     const code = session.state.code;
     const url = `${WEB_URL}?room=${code}`;
-    const text = `بیا ردپا بازی کنیم! کد اتاق: ${fa(code)}`;
+    const text = `بیا تک‌سرنخ بازی کنیم! کد اتاق: ${fa(code)}`;
     try {
-      if (navigator.share) await navigator.share({ title: 'ردپا', text, url });
+      if (navigator.share) await navigator.share({ title: 'تک‌سرنخ', text, url });
       else { await navigator.clipboard.writeText(`${text}\n${url}`); toast('لینک دعوت کپی شد'); }
     } catch {}
   },
