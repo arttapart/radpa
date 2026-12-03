@@ -33,7 +33,7 @@ export function newState(code, hostId) {
     players: {},          // id -> {id,name,avatar,team,online,joinedAt}
     scores: [0, 0],
     turnNo: 0,            // شماره‌ی نوبت از 0
-    nextGuesser: [0, 0],  // اندیس چرخشی حدس‌زن در هر تیم
+    guessed: [[], []],    // کسانی از هر تیم که در این چرخه حدس زده‌اند
     usedWords: [],
     turn: null,
     log: [],              // خلاصه‌ی نوبت‌ها برای جوایز
@@ -153,7 +153,7 @@ export class HostGame {
     const s = this.s;
     s.scores = [0, 0];
     s.turnNo = 0;
-    s.nextGuesser = [0, 0];
+    s.guessed = [[], []];
     s.log = [];
     s.stats = {};
     s.startedAt = now();
@@ -165,11 +165,7 @@ export class HostGame {
   startTurn() {
     const s = this.s;
     const team = s.turnNo % 2;
-    const members = this.humans(team);
-    const online = members.filter((p) => p.online);
-    const list = online.length ? online : members;
-    const idx = s.nextGuesser[team] % list.length;
-    s.nextGuesser[team] = idx + 1;
+    const guesserId = this.pickGuesser(team);
     const hasBot = this.teamMembers(team).some((p) => p.bot);
     const options = pickThree(this.words, s.usedWords, hasBot);
     options.forEach((o) => s.usedWords.push(o.w));
@@ -177,7 +173,7 @@ export class HostGame {
     s.turn = {
       id: rid(),
       team,
-      guesserId: list[idx].id,
+      guesserId,
       options: options.map((o) => o.w),
       picks: {},           // pid -> index
       pickDone: [],
@@ -194,6 +190,27 @@ export class HostGame {
     s.phase = 'pick';
     if (this.pickers().length === 0) this.resolvePick();
     this.bump();
+  }
+
+  // هر عضو تیم باید یک‌بار حدس‌زن شود تا کسی دوباره حدس‌زن شود
+  pickGuesser(team) {
+    const s = this.s;
+    const members = this.humans(team);
+    const online = members.filter((p) => p.online);
+    const list = online.length ? online : members;
+    s.guessed ||= [[], []];
+    let done = s.guessed[team].filter((id) => s.players[id]);
+    let fresh = list.filter((p) => !done.includes(p.id));
+    if (!fresh.length) {
+      // چرخه تمام شد؛ از نو، ولی حدس‌زن قبلی اول نباشد
+      const last = done[done.length - 1];
+      done = [];
+      fresh = list.length > 1 ? list.filter((p) => p.id !== last) : list;
+    }
+    const pick = fresh[0];
+    done.push(pick.id);
+    s.guessed[team] = done;
+    return pick.id;
   }
 
   resolvePick() {
@@ -332,7 +349,9 @@ export class HostGame {
     const opp = this.opponents().map((p) => p.id);
     for (const c of t.list) {
       if (c.dup) { c.removed = true; continue; }
-      c.removed = opp.length > 0 && opp.every((id) => c.strikes.includes(id));
+      // اکثریت تیم حریف (بیش از نصف) خط بزند → حذف
+      const n = c.strikes.filter((id) => opp.includes(id)).length;
+      c.removed = opp.length > 0 && n * 2 > opp.length;
     }
   }
 

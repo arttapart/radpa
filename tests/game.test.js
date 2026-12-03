@@ -112,3 +112,42 @@ test('game ends after rounds and awards computed', () => {
   assert.equal(g.s.phase, 'end');
   assert.ok(Array.isArray(g.s.awards));
 });
+
+test('guesser rotation: everyone guesses once before repeats', () => {
+  const g = setup(['h', 'a', 'b', 'c', 'd', 'e']); // 3 per team
+  g.updateSettings({ rounds: 9 });
+  g.start();
+  const seen = [[], []];
+  for (let k = 0; k < 12; k++) {
+    const t = g.s.turn;
+    seen[t.team].push(t.guesserId);
+    g.handle(t.guesserId, { type: 'giveup' }); // not in guess phase → ignored
+    g.finishTurn('giveup');
+    g.next();
+  }
+  for (const list of seen) {
+    assert.equal(list.length, 6);
+    assert.equal(new Set(list.slice(0, 3)).size, 3);
+    assert.equal(new Set(list.slice(3, 6)).size, 3);
+    assert.notEqual(list[2], list[3]);
+  }
+});
+
+test('strike: majority of opponents removes a clue', () => {
+  const g = setup(['h', 'a', 'b', 'c', 'd', 'e', 'f']); // team0: h b d f, team1: a c e
+  g.start();
+  const s = g.s, t = s.turn;
+  assert.equal(t.team, 0);
+  pickAll(g);
+  g.cluers().forEach((p, i) => g.handle(p.id, { type: 'clue', text: ['اول', 'دوم', 'سوم'][i] }));
+  assert.equal(s.phase, 'filter');
+  const opp = g.opponents().map((p) => p.id);
+  assert.equal(opp.length, 3);
+  const c = t.list[0];
+  g.handle(opp[0], { type: 'strike', id: c.id });
+  assert.equal(c.removed, false);
+  g.handle(opp[1], { type: 'strike', id: c.id });
+  assert.equal(c.removed, true);
+  g.handle(opp[1], { type: 'strike', id: c.id }); // unstrike
+  assert.equal(c.removed, false);
+});

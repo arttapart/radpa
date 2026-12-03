@@ -80,6 +80,7 @@ function timer(deadline, total) {
 // ---------- صفحه‌ی خانه ----------
 function viewHome() {
   const saved = savedSession();
+  const hasCode = ui.code.length === 4;
   return `
   <section class="screen home" data-key="home">
     <header class="home-head">
@@ -101,14 +102,15 @@ function viewHome() {
         <span>بازگشت به اتاق <b class="digits">${fa(saved.code)}</b></span>${icon.back}
       </button>` : ''}
 
-    <button class="btn primary big" data-act="create" ${ui.busy ? 'disabled' : ''}>ساختن اتاق</button>
-
-    <div class="or"><span>یا با کد وارد شو</span></div>
-
-    <div class="join-row">
-      <input id="code" class="code-input digits" data-model="code" inputmode="numeric" maxlength="4" placeholder="کد ۴ رقمی" value="${esc(fa(ui.code))}">
-      <button class="btn" data-act="join" ${ui.busy || ui.code.length !== 4 ? 'disabled' : ''}>ورود</button>
+    <div class="card stack join-card ${hasCode ? 'ready' : ''}">
+      <h3 class="join-title">ورود به اتاق دوستان</h3>
+      <input id="code" class="code-input digits" data-model="code" inputmode="numeric" maxlength="4" placeholder="کد ۴ رقمی اتاق" value="${esc(fa(ui.code))}">
+      <button class="btn primary big" data-act="join" ${ui.busy || !hasCode ? 'disabled' : ''}>ورود به اتاق</button>
     </div>
+
+    <div class="or"><span>یا اگر میزبانی</span></div>
+
+    <button class="btn ${hasCode ? 'ghost' : 'primary'} big" data-act="create" ${ui.busy ? 'disabled' : ''}>ساختن اتاق جدید</button>
 
     ${ui.error ? `<p class="error shake" data-key="err-${esc(ui.error)}">${esc(ui.error)}</p>` : ''}
     ${ui.busy ? `<p class="muted center pulse">در حال اتصال…</p>` : ''}
@@ -123,10 +125,10 @@ function viewRules() {
     <div class="sheet" data-stop>
       <h2>قانون‌های ردپا</h2>
       <ol class="rules">
-        <li>بازیکن‌ها دو تیم می‌شوند. در هر نوبت، یک نفر از یک تیم <b>حدس‌زن</b> است و واژه را نمی‌بیند.</li>
+        <li>بازیکن‌ها دو تیم می‌شوند. در هر نوبت، یک نفر از یک تیم <b>حدس‌زن</b> است و واژه را نمی‌بیند. تا همه‌ی اعضای تیم یک‌بار حدس نزده‌اند، کسی دوباره حدس‌زن نمی‌شود.</li>
         <li>هم‌تیمی‌هایش واژه را می‌بینند و هر کدام <b>فقط یک کلمه</b> سرنخ می‌نویسند.</li>
         <li>سرنخ‌های تکراری یا خیلی شبیه به هم خودکار <b>خط می‌خورند</b>.</li>
-        <li>تیم <b>حریف</b> سرنخ‌ها را می‌بیند و می‌تواند خط بزند؛ سرنخی حذف می‌شود که همه‌ی اعضای حریف خطش بزنند.</li>
+        <li>تیم <b>حریف</b> سرنخ‌ها را می‌بیند و می‌تواند خط بزند؛ سرنخی که <b>بیشتر</b> اعضای حریف خطش بزنند حذف می‌شود و حدس‌زن آن را نمی‌بیند.</li>
         <li>بعد از تأیید حریف، سرنخ‌های باقی‌مانده به حدس‌زن می‌رسد. حدس درست یعنی <b>یک امتیاز</b>.</li>
         <li>اگر حدس نزدیک باشد (مثلاً جمع یا غلط تایپی)، همه رأی می‌دهند که قبول است یا نه.</li>
       </ol>
@@ -276,7 +278,7 @@ function clueList(t, mode) {
       else if (c.removed) tag = '<em class="t-rm">حذف حریف</em>';
       else if (c.strikes.length) tag = `<em class="t-part">${fa(c.strikes.length)} از ${fa(opp.length)}</em>`;
     }
-    const by = mode === 'reveal' || mode === 'view' ? `<small>${nameOf(c.pid)}</small>` : '';
+    const by = mode === 'strike' ? '' : `<small class="by">${avatarOf(s.players[c.pid])}${nameOf(c.pid)}</small>`;
     const inner = `<span class="clue-text">${esc(c.text)}</span>${tag}${by}`;
     const clickable = mode === 'strike' && !c.dup && !t.confirms.includes(session.id);
     return `<li class="clue ${cls}" style="--i:${i}" data-key="c-${c.id}">
@@ -372,7 +374,7 @@ function viewFilter(t, r) {
     return `
       <p class="role-line">سرنخ‌هایی را که زیادی لو می‌دهند <b>خط بزن</b></p>
       ${wordCard(t.word, true)}
-      <p class="hint center">سرنخی حذف می‌شود که همه‌ی تیمت خطش بزنند.</p>
+      <p class="hint center">سرنخی که بیشتر اعضای تیمت خطش بزنند حذف می‌شود.</p>
       ${clueList(t, 'strike')}
       ${statusRow(opp, (p) => t.confirms.includes(p.id))}
       ${confirmed
@@ -403,16 +405,33 @@ function viewGuess(t, r) {
     ${clueList(t, 'view')}`;
 }
 
+function guessCard(t) {
+  const ok = t.verdict === 'correct' ? 'ok' : t.verdict ? 'no' : '';
+  return `<div class="guess-card ${ok}" data-key="g-${t.id}">
+    <span class="muted">حدس ${nameOf(t.guesserId)}</span>
+    <b class="pop">${esc(t.guess)}</b>
+  </div>`;
+}
+
+function guesserBar(t) {
+  const s = session.state;
+  const g = s.players[t.guesserId];
+  const me = t.guesserId === session.id;
+  return `<div class="guesser-bar team-${t.team} ${me ? 'me' : ''}" data-key="gb-${t.id}">
+    <span class="gb-label">🎯 حدس‌زن</span>
+    ${avatarOf(g)}<b>${me ? 'تو' : esc(g?.name || '؟')}</b>
+    <span class="gb-team">تیم ${TEAM[t.team]}</span>
+  </div>`;
+}
+
 function viewVote(t) {
   const s = session.state;
   const my = t.votes[session.id];
   const online = Object.values(s.players).filter((p) => p.online);
   return `
     <p class="role-line">این حدس قبول است؟</p>
-    <div class="vs">
-      <div><span class="muted">حدس</span><b>${esc(t.guess)}</b></div>
-      <div><span class="muted">واژه</span><b>${esc(t.word)}</b></div>
-    </div>
+    ${guessCard(t)}
+    ${wordCard(t.word, true)}
     <div class="vote-row">
       <button class="btn vote ok ${my === true ? 'on' : ''}" data-act="vote" data-v="1">قبول است</button>
       <button class="btn vote no ${my === false ? 'on' : ''}" data-act="vote" data-v="0">قبول نیست</button>
@@ -437,8 +456,9 @@ function viewReveal(t) {
       <h2>${title}</h2>
       <p>${sub}</p>
     </div>
-    ${wordCard(t.word)}
-    ${t.guess ? `<p class="center">حدس ${nameOf(t.guesserId)}: <b>${esc(t.guess)}</b>${t.voteResult ? ` <span class="muted">(رأی: ${fa(t.voteResult.yes)} موافق، ${fa(t.voteResult.no)} مخالف)</span>` : ''}</p>` : ''}
+    ${t.guess ? guessCard(t) : ''}
+    ${t.voteResult ? `<p class="center muted">رأی: ${fa(t.voteResult.yes)} موافق، ${fa(t.voteResult.no)} مخالف</p>` : ''}
+    ${wordCard(t.word, !!t.guess)}
     ${clueList(t, 'reveal')}
     <div class="bottom">
       ${isHost ? `<button class="btn primary big" data-act="next">${last ? 'دیدن نتیجه‌ی نهایی' : 'نوبت بعدی'}</button>`
@@ -489,6 +509,7 @@ function viewGame() {
       ${scoreboard()}
       ${muteBtn()}
     </div>
+    ${guesserBar(t)}
     ${timer(t.deadline, deadlineTotal)}
     <div class="phase" data-key="ph-${t.id}-${s.phase}">${body}</div>
   </section>`;
