@@ -1,6 +1,6 @@
 {
   "appId": "io.github.arttapart.radpa",
-  "appName": "ردپا",
+  "appName": "تک‌سرنخ",
   "webDir": "dist",
-  "android": { "backgroundColor": "#F6F4EF" }
+  "android": { "backgroundColor": "#EEF4F3" }
 }

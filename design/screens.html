@@ -1,0 +1,518 @@
+<title>تک‌سرنخ، همه‌ی صفحه‌ها</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lalezar&family=Vazirmatn:wght@400;500;700;900&display=swap">
+<style>
+/* Layout: page chrome (theme-aware) holding phase sections; each section = title + scroll-snapping row of phone mockups in the fixed Kashi palette */
+:root{
+  --bg:#F2F4F5; --fg:#18181C; --muted:#646a73; --line:#DDE1E5; --chip:#fff;
+  --ui:'Vazirmatn', Tahoma, sans-serif; --disp:'Lalezar','Vazirmatn',sans-serif;
+  /* Kashi tokens (the game itself) */
+  --k-bg:#EEF4F3; --k-card:#FFFFFF; --k-ink:#12263A; --k-muted:#5E7180; --k-line:#D6E3E1; --k-soft:#E4EEEC;
+  --k-t0:#0B8F94; --k-t0s:#DDF1F0; --k-t1:#E0662E; --k-t1s:#FCE7DC;
+  --k-lapis:#1E3A8A; --k-gold:#E9B23A; --k-ok:#1E9E6A; --k-oks:#DDF3E9; --k-bad:#C8372D; --k-bads:#FBE3E1;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#111315;--fg:#F1F1F3;--muted:#9AA0A8;--line:#2A2D31;--chip:#1B1D20;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#111315;--fg:#F1F1F3;--muted:#9AA0A8;--line:#2A2D31;--chip:#1B1D20;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--ui);direction:rtl;line-height:1.7;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 56px}
+.wrap{max-width:1280px;margin:0 auto;display:flex;flex-direction:column;gap:44px}
+header.top{display:flex;flex-wrap:wrap;gap:20px 40px;align-items:center}
+header.top h1{font-size:28px;margin:0;font-weight:900}
+header.top p{margin:4px 0 0;color:var(--muted);max-width:66ch}
+nav.toc{display:flex;flex-wrap:wrap;gap:8px}
+nav.toc a{font-size:13px;color:var(--fg);text-decoration:none;border:1px solid var(--line);background:var(--chip);border-radius:999px;padding:3px 12px}
+nav.toc a:focus-visible{outline:2px solid var(--k-t0)}
+section.phase{display:flex;flex-direction:column;gap:12px}
+section.phase>h2{margin:0;font-size:21px;font-weight:900;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+section.phase>h2 small{font-size:13px;color:var(--muted);font-weight:500}
+.phones{display:flex;gap:22px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 2px 18px;min-width:0}
+.col{flex:0 0 auto;scroll-snap-align:start;display:flex;flex-direction:column;gap:8px;align-items:center;width:296px}
+.col>small{color:var(--muted);font-size:13px;text-align:center;line-height:1.5}
+.col>small b{color:var(--fg)}
+.phone{width:296px;height:620px;border-radius:40px;padding:9px;background:#0d0f12;box-shadow:0 24px 44px -22px rgba(0,0,0,.4)}
+
+/* ================= the game screen (Kashi) ================= */
+.s{width:100%;height:100%;border-radius:32px;overflow:hidden;position:relative;display:flex;flex-direction:column;gap:9px;padding:14px 13px;
+  background-color:var(--k-bg);color:var(--k-ink);font-size:13px;line-height:1.55;
+  background-image:conic-gradient(from 45deg at 50% 50%, rgba(11,143,148,.055) 0 25%, transparent 0 50%, rgba(11,143,148,.055) 0 75%, transparent 0);background-size:26px 26px}
+.s .grow{flex:1;min-height:0}
+.row{display:flex;align-items:center;gap:6px}
+.between{justify-content:space-between}
+.center{text-align:center}
+.muted{color:var(--k-muted)}
+.disp{font-family:var(--disp);font-weight:400;line-height:1.15}
+.ib{width:34px;height:34px;flex:0 0 34px;border-radius:11px;background:var(--k-card);border:1px solid var(--k-line);display:grid;place-items:center;color:var(--k-ink)}
+.ib svg{width:17px;height:17px}
+.card{background:var(--k-card);border:1px solid var(--k-line);border-radius:18px;padding:11px}
+.btn{border-radius:16px;height:50px;display:grid;place-items:center;font-family:var(--disp);font-size:21px;color:#fff;background:var(--k-lapis);box-shadow:inset 0 -4px 0 rgba(0,0,0,.2);width:100%}
+.btn.warm{background:var(--k-t1)}
+.btn.ghost{background:var(--k-card);color:var(--k-ink);border:2px solid var(--k-line);box-shadow:none;font-family:var(--ui);font-weight:700;font-size:15px}
+.btn.off{background:#B9C6CF;box-shadow:none}
+.btn.sm{height:36px;font-size:13px;border-radius:12px;font-family:var(--ui);font-weight:700;width:auto;padding:0 12px;display:inline-flex;gap:6px;align-items:center}
+.hint{font-size:11px;color:var(--k-muted)}
+.lbl{font-size:11px;color:var(--k-muted)}
+/* logo */
+.wm{font-family:var(--disp);color:var(--k-lapis);display:inline-flex;align-items:center;gap:6px;line-height:1}
+.wm svg{color:var(--k-t1)}
+/* game chrome */
+.sb{flex:1;display:flex;gap:4px;align-items:stretch}
+.sc{flex:1;border-radius:11px;padding:2px 7px;display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:700;background:var(--k-card);border:2px solid transparent}
+.sc b{font-family:var(--disp);font-weight:400;font-size:20px;line-height:1.2}
+.sc.t0{color:var(--k-t0)} .sc.t1{color:var(--k-t1)}
+.sc.t0.on{border-color:var(--k-t0);background:var(--k-t0s)} .sc.t1.on{border-color:var(--k-t1);background:var(--k-t1s)}
+.rnd{display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:9px;color:var(--k-muted);line-height:1.1;padding:0 2px}
+.rnd b{font-size:13px;color:var(--k-ink)}
+.gb{border-radius:14px;padding:6px 10px;display:flex;align-items:center;gap:7px;font-size:12px}
+.gb.t0{background:var(--k-t0s);color:var(--k-t0)} .gb.t1{background:var(--k-t1s);color:var(--k-t1)}
+.gb b{color:var(--k-ink);font-size:14px}
+.gb .tm{margin-inline-start:auto;font-size:11px;font-weight:700}
+.gb.me{background:var(--k-lapis);color:#cdd8ff}.gb.me b{color:var(--k-gold)}
+.av{width:24px;height:24px;border-radius:8px;background:rgba(255,255,255,.75);display:inline-grid;place-items:center;font-size:15px;flex:0 0 24px}
+.tmr{display:flex;align-items:center;gap:8px}
+.tmr .bar{flex:1;height:9px;border-radius:99px;background:var(--k-line);overflow:hidden}
+.tmr .bar i{display:block;height:100%;border-radius:99px;margin-inline-start:auto;background:linear-gradient(90deg,var(--k-gold),var(--k-t1))}
+.tmr b{font-family:var(--disp);font-weight:400;font-size:20px;line-height:1;min-width:24px;text-align:center}
+.tmr.low .bar i{background:var(--k-bad)} .tmr.low b{color:var(--k-bad)}
+.role{font-size:13px;color:var(--k-muted)} .role b{color:var(--k-ink)}
+/* status row */
+.st{display:flex;flex-wrap:wrap;gap:4px;justify-content:center}
+.st span{display:inline-flex;align-items:center;gap:3px;background:var(--k-card);border:1px solid var(--k-line);border-radius:99px;padding:1px 8px 1px 4px;font-size:11px}
+.st span.d{background:var(--k-oks);border-color:#BFE6D3;color:var(--k-ok)}
+.st span.d::after{content:"✓";font-weight:900}
+/* word */
+.word{border-radius:16px;padding:8px 12px;background:var(--k-lapis);color:#cdd8ff;display:flex;justify-content:space-between;align-items:center;font-size:11px}
+.word b{font-family:var(--disp);font-weight:400;font-size:32px;line-height:1.15;color:var(--k-gold)}
+.word.sm b{font-size:24px}
+/* options */
+.opt{background:var(--k-card);border:2px solid var(--k-line);border-radius:18px;padding:11px 14px;display:flex;justify-content:space-between;align-items:center;position:relative}
+.opt b{font-family:var(--disp);font-weight:400;font-size:28px;line-height:1.15}
+.opt .v{font-size:14px;letter-spacing:-2px}
+.opt.on{border-color:var(--k-t0);background:var(--k-t0s)}
+.opt.on::before{content:"✓";position:absolute;top:-8px;left:-6px;width:22px;height:22px;border-radius:50%;background:var(--k-t0);color:#fff;display:grid;place-items:center;font-size:12px;font-weight:900}
+/* clue input */
+.cbox{flex:1;min-height:0;background:var(--k-card);border:3px solid var(--k-t0);border-radius:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:10px;box-shadow:0 0 0 6px rgba(11,143,148,.12)}
+.cbox .w{font-family:var(--disp);font-size:60px;line-height:1.1;color:var(--k-ink)}
+.cbox .w::after{content:"";display:inline-block;width:3px;height:46px;background:var(--k-t0);margin-inline-start:5px;vertical-align:-4px;animation:blink 1s steps(2) infinite}
+.cbox.sent{border-style:dashed;border-color:var(--k-ok);box-shadow:none}
+.cbox.sent .w::after{display:none}
+.cbox.bad{border-color:var(--k-bad);box-shadow:0 0 0 6px rgba(200,55,45,.12)}
+@keyframes blink{50%{opacity:0}}
+/* waiting */
+.wait{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:0 8px}
+.wait .big{font-size:56px;line-height:1}
+.wait h3{margin:0;font-family:var(--disp);font-weight:400;font-size:25px;line-height:1.25}
+.wait p{margin:0;color:var(--k-muted);font-size:12.5px}
+/* clues */
+.clues{display:flex;flex-direction:column;gap:6px}
+.clue{background:var(--k-card);border:1px solid var(--k-line);border-radius:14px;padding:6px 11px;display:flex;align-items:center;gap:8px}
+.clue .t{font-family:var(--disp);font-size:26px;line-height:1.2;flex:1}
+.clue em{font-style:normal;font-size:10px;font-weight:700;border-radius:99px;padding:1px 7px}
+.clue .by{display:inline-flex;align-items:center;gap:3px;font-size:11px;color:var(--k-muted)}
+.clue .by .av{width:20px;height:20px;flex-basis:20px;font-size:12px;background:var(--k-soft)}
+.clue.dup .t{color:var(--k-bad);text-decoration:line-through;text-decoration-thickness:3px}
+.clue.dup em{background:var(--k-bads);color:var(--k-bad)}
+.clue.part em{background:var(--k-t1s);color:var(--k-t1)}
+.clue.mine{border:2px solid var(--k-t1);background:var(--k-t1s)}
+.clue.mine .t{text-decoration:line-through;text-decoration-color:var(--k-t1);text-decoration-thickness:3px}
+.clue.rm{opacity:.55}.clue.rm .t{text-decoration:line-through;text-decoration-thickness:3px;color:var(--k-t1)}
+.clue.rm em{background:var(--k-t1s);color:var(--k-t1)}
+.clue.big{padding:10px 14px}.clue.big .t{font-size:36px}
+/* guess */
+.gin{display:flex;gap:6px}
+.gin span{flex:1;height:50px;border-radius:14px;background:var(--k-card);border:2px solid var(--k-t0);display:flex;align-items:center;padding:0 12px;font-family:var(--disp);font-size:24px}
+.gin .btn{width:76px}
+.gcard{border-radius:20px;padding:12px;background:var(--k-card);border:2px solid var(--k-line);display:flex;flex-direction:column;align-items:center;gap:2px}
+.gcard b{font-family:var(--disp);font-weight:400;font-size:44px;line-height:1.15}
+.gcard.ok{border-color:var(--k-ok);background:var(--k-oks)}.gcard.ok b{color:var(--k-ok)}
+.gcard.no{border-color:var(--k-bad);background:var(--k-bads)}.gcard.no b{color:var(--k-bad)}
+.votes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.vote{height:60px;border-radius:16px;display:grid;place-items:center;font-family:var(--disp);font-size:22px;border:2px solid}
+.vote.ok{color:var(--k-ok);border-color:var(--k-ok);background:var(--k-card)}
+.vote.ok.on{background:var(--k-ok);color:#fff;box-shadow:inset 0 -4px 0 rgba(0,0,0,.2)}
+.vote.no{color:var(--k-bad);border-color:var(--k-bad);background:var(--k-card)}
+/* result */
+.res{border-radius:22px;padding:16px;text-align:center;position:relative;overflow:hidden}
+.res h3{margin:0;font-family:var(--disp);font-weight:400;font-size:36px;line-height:1.2}
+.res p{margin:0;font-size:13px}
+.res.win{background:var(--k-ok);color:#fff}
+.res.lose{background:var(--k-ink);color:#fff}
+.res.win::before,.res.win::after{content:"";position:absolute;width:120px;height:120px;border-radius:50%;border:12px dotted rgba(255,255,255,.25);top:-50px;left:-40px}
+.res.win::after{top:auto;bottom:-60px;left:auto;right:-40px}
+.wait-host{display:flex;align-items:center;justify-content:center;gap:6px;color:var(--k-muted);font-size:12px}
+.dots3{display:inline-flex;gap:3px}.dots3 i{width:6px;height:6px;border-radius:50%;background:var(--k-muted);animation:bob 1s infinite}.dots3 i:nth-child(2){animation-delay:.15s}.dots3 i:nth-child(3){animation-delay:.3s}
+@keyframes bob{50%{transform:translateY(-4px)}}
+/* home */
+.field{display:flex;flex-direction:column;gap:4px;font-size:11px;color:var(--k-muted)}
+.inp{height:44px;border-radius:13px;border:2px solid var(--k-line);background:var(--k-card);display:flex;align-items:center;padding:0 12px;font-size:15px;color:var(--k-ink)}
+.inp.ph{color:#9AA8B2}
+.avs{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
+.avs span{aspect-ratio:1;border-radius:10px;background:var(--k-soft);display:grid;place-items:center;font-size:18px}
+.avs span.on{background:var(--k-t1s);box-shadow:inset 0 0 0 2px var(--k-t1)}
+.code-in{height:56px;border-radius:14px;border:2px dashed var(--k-t1);background:var(--k-t1s);display:grid;place-items:center;font-family:var(--disp);font-size:30px;letter-spacing:.35em;color:var(--k-ink)}
+.or{display:flex;align-items:center;gap:8px;color:var(--k-muted);font-size:11px}.or::before,.or::after{content:"";flex:1;height:1px;background:var(--k-line)}
+.link{color:var(--k-muted);font-size:12px;text-decoration:underline;text-underline-offset:4px;text-align:center}
+.resume{display:flex;justify-content:space-between;align-items:center;background:var(--k-gold);color:var(--k-ink);border-radius:14px;padding:8px 12px;font-weight:700;font-size:13px}
+/* lobby */
+.room{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.code{font-family:var(--disp);font-size:46px;line-height:1;letter-spacing:.06em;direction:ltr;text-align:right}
+.code i{font-style:normal;display:inline-block}
+.qr{width:72px;height:72px;border-radius:12px;padding:6px;background:#fff;border:1px solid var(--k-line)}
+.qr div{width:100%;height:100%;background:
+  linear-gradient(90deg,var(--k-ink) 0 30%,transparent 0 40%,var(--k-ink) 0 50%,transparent 0 70%,var(--k-ink) 0) top/100% 20% no-repeat,
+  linear-gradient(90deg,transparent 0 10%,var(--k-ink) 0 20%,transparent 0 60%,var(--k-ink) 0 90%,transparent 0) 0 30%/100% 15% no-repeat,
+  linear-gradient(90deg,var(--k-ink) 0 20%,transparent 0 45%,var(--k-ink) 0 65%,transparent 0 80%,var(--k-ink) 0) 0 60%/100% 15% no-repeat,
+  linear-gradient(90deg,var(--k-ink) 0 30%,transparent 0 55%,var(--k-ink) 0 70%,transparent 0) bottom/100% 22% no-repeat}
+.teams{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.team{border-radius:16px;padding:7px;display:flex;flex-direction:column;gap:3px}
+.team h4{margin:0;font-family:var(--disp);font-weight:400;font-size:18px;line-height:1.2;display:flex;justify-content:space-between;align-items:center}
+.team h4 small{font-family:var(--ui);font-size:11px;font-weight:700;opacity:.8}
+.team.t0{background:var(--k-t0s)}.team.t0 h4{color:var(--k-t0)}
+.team.t1{background:var(--k-t1s)}.team.t1 h4{color:var(--k-t1)}
+.pl{background:#fff;border-radius:10px;padding:1px 6px;font-size:12px;display:flex;gap:5px;align-items:center}
+.pl .x{margin-inline-start:auto;color:var(--k-muted);font-size:11px}
+.pl.me{box-shadow:inset 0 0 0 2px var(--k-lapis)}
+.pl.off{opacity:.45}
+.bot{border:2px dashed rgba(18,38,58,.15);border-radius:10px;padding:2px;text-align:center;font-size:11px;color:var(--k-muted)}
+.stepper{display:flex;align-items:center;justify-content:space-between;padding:1px 0;border-bottom:1px solid var(--k-line);font-size:12px}
+.stepper:last-of-type{border-bottom:0}
+.stepper .c{display:flex;align-items:center;gap:8px}
+.stepper .c span{width:24px;height:24px;border-radius:9px;background:var(--k-soft);display:grid;place-items:center;font-weight:900}
+.stepper .c b{font-family:var(--disp);font-weight:400;font-size:18px;min-width:44px;text-align:center}
+.stepper .c b small{font-family:var(--ui);font-size:9px;color:var(--k-muted);margin-inline-start:2px}
+/* sheet */
+.dim{position:absolute;inset:0;background:rgba(18,38,58,.45);display:flex;align-items:flex-end}
+.sheet{background:var(--k-card);border-radius:24px 24px 0 0;padding:14px;display:flex;flex-direction:column;gap:8px;width:100%}
+.sheet ol{margin:0;padding-inline-start:18px;font-size:11.5px;display:flex;flex-direction:column;gap:4px}
+.sheet ol b{color:var(--k-t1)}
+/* end */
+.trophy{font-size:64px;line-height:1;text-align:center}
+.winner{border-radius:22px;padding:14px;text-align:center;background:var(--k-t0);color:#fff;position:relative;overflow:hidden}
+.winner h3{margin:0;font-family:var(--disp);font-weight:400;font-size:34px;line-height:1.2}
+.winner .fin{font-family:var(--disp);font-size:44px;line-height:1.1;color:var(--k-gold)}
+.aw{display:flex;gap:8px;align-items:center;background:var(--k-card);border:1px solid var(--k-line);border-radius:14px;padding:6px 10px}
+.aw .medal{width:34px;height:34px;border-radius:50%;background:var(--k-gold);display:grid;place-items:center;font-size:16px;flex:0 0 34px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.15)}
+.aw div{display:flex;flex-direction:column;line-height:1.35}
+.aw b{font-size:13px}.aw small{font-size:10px;color:var(--k-muted)}
+.banner{background:var(--k-gold);color:var(--k-ink);border-radius:12px;padding:6px 10px;font-size:11.5px;font-weight:700;text-align:center}
+.toast{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);background:var(--k-ink);color:#fff;border-radius:99px;padding:6px 14px;font-size:12px;white-space:nowrap}
+
+/* ideas */
+.ideas{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.idea{border:1px solid var(--line);background:var(--chip);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.idea h3{margin:0;font-size:15px;font-weight:900}
+.idea p{margin:0;font-size:13.5px;color:var(--muted)}
+.idea .how{font-size:11px;font-weight:700;align-self:flex-start;border-radius:99px;padding:1px 9px;margin-top:4px}
+.how.css{background:#DDF1F0;color:#0B6F73}
+.how.mg{background:#FCE7DC;color:#A8461A}
+.note{font-size:14px;color:var(--muted);max-width:74ch;margin:0}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="yarn" viewBox="0 0 32 32">
+    <circle cx="13" cy="13" r="10" fill="currentColor"/>
+    <path d="M6 9.5c4 2 10 2 14-1M4.5 15c5 2.5 12 2.5 17-1M8 20.5c3 1.2 8 1 11-1" stroke="#fff" stroke-opacity=".5" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+    <path d="M20 21c3 3 1 6 4 7s5-2 6-1" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="back" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="snd" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 9c1.5 1.5 1.5 4.5 0 6M18.5 6.5c3 3 3 8 0 11" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></symbol>
+</svg>
+
+<div class="wrap">
+<header class="top">
+  <div>
+    <h1>تک‌سرنخ، همه‌ی صفحه‌ها با طرح کاشی</h1>
+    <p>همه‌ی صفحه‌های نسخه‌ی آخر بازی، با همان عناصر و قانون‌ها: نوار حدس‌زن همیشه بالای صفحه، اسم نویسنده کنار هر سرنخ، حدس درشت، دکمه‌ی ورود بالای «ساختن اتاق»، و حذف سرنخ با رأی بیشتر حریف. هر صفحه از دید هر نقش جدا کشیده شده. نمونه: نوبت تیم فیروزه، حدس‌زن فرشاد، واژه «پاییز».</p>
+  </div>
+  <nav class="toc" aria-label="بخش‌ها">
+    <a href="#s-home">شروع</a><a href="#s-lobby">لابی</a><a href="#s-pick">انتخاب واژه</a><a href="#s-clue">سرنخ</a><a href="#s-filter">خط‌زدن</a><a href="#s-guess">حدس</a><a href="#s-vote">رأی</a><a href="#s-reveal">نتیجه</a><a href="#s-end">پایان</a><a href="#s-anim">ایده‌های انیمیشن</a>
+  </nav>
+</header>
+<div id="root"></div>
+
+<section class="phase" id="s-anim">
+  <h2>ایده‌های انیمیشن <small>برای هر بخش</small></h2>
+  <div class="ideas">
+    <div class="idea"><h3>اسپلش و لوگو</h3><p>کلاف نخ از بالا می‌افتد، کمی قِل می‌خورد و نخش باز می‌شود و با همان خط، کلمه‌ی «تک‌سرنخ» نوشته می‌شود.</p><span class="how mg">مگنیفیک: ویدیوی کوتاه یا SVG متحرک</span></div>
+    <div class="idea"><h3>صفحه‌ی شروع</h3><p>طرح کاشیِ زمینه خیلی آرام جابه‌جا می‌شود. با زدن کد چهارم، کادر کد نارنجی می‌لرزد و دکمه‌ی ورود روشن می‌شود.</p><span class="how css">کد خود بازی، سبک</span></div>
+    <div class="idea"><h3>کد اتاق در لابی</h3><p>رقم‌های کد یکی‌یکی مثل کاشی برمی‌گردند. وقتی کسی وارد می‌شود، کارتش از پایین می‌پرد و یک «تَق» کوچک پخش می‌شود.</p><span class="how css">کد خود بازی، سبک</span></div>
+    <div class="idea"><h3>چیدن تصادفی تیم‌ها</h3><p>همه‌ی کارت‌ها مثل کارت بازی وسط صفحه بُر می‌خورند و بعد به دو ستون فیروزه و آجری پخش می‌شوند.</p><span class="how css">کد خود بازی</span></div>
+    <div class="idea"><h3>انتخاب واژه</h3><p>سه کارت واژه رو به پایین می‌آیند و برمی‌گردند. با هر رأی، شکلک بازیکن روی کارت می‌پرد. کارت برنده بزرگ می‌شود و دو تای دیگر محو.</p><span class="how css">کد خود بازی</span></div>
+    <div class="idea"><h3>حدس‌زن، چشم‌ها را ببند</h3><p>شخصیتی کوچک با کلاف نخ که دست‌هایش را روی چشمش می‌گذارد و از لای انگشت‌ها یواشکی نگاه می‌کند. حلقه‌ای تکرارشونده.</p><span class="how mg">مگنیفیک: شخصیت و انیمیشن حلقه‌ای</span></div>
+    <div class="idea"><h3>تایمر</h3><p>نوار زمان از طلایی به نارنجی و در ۱۰ ثانیه‌ی آخر قرمز می‌شود. عدد با هر ثانیه کمی می‌تپد و گوشی آرام ویبره می‌زند.</p><span class="how css">کد خود بازی</span></div>
+    <div class="idea"><h3>ثبت سرنخ</h3><p>کلمه از کادر بزرگ جدا می‌شود و مثل کاغذ تاخورده به‌سمت نوار وضعیت پرواز می‌کند و تیک سبز کنار اسمت می‌خورد.</p><span class="how css">کد خود بازی</span></div>
+    <div class="idea"><h3>سرنخ‌های تکراری</h3><p>دو سرنخ یکسان به هم می‌خورند، می‌لرزند و یک خط قرمزِ دست‌کشیده رویشان کشیده می‌شود.</p><span class="how css">کد خود بازی</span></div>
+    <div class="idea"><h3>خط‌زدن حریف</h3><p>با هر لمس، یک قیچی کوچک از روی سرنخ رد می‌شود. وقتی بیشترِ حریف خط زدند، سرنخ مثل کاغذ پاره می‌شود و می‌ریزد.</p><span class="how css">کد خود بازی</span></div>
+    <div class="idea"><h3>رسیدن سرنخ‌ها به حدس‌زن</h3><p>کارت‌های سرنخ با اسم نویسنده یکی‌یکی از بالا روی میز می‌افتند، مثل کارت‌هایی که پخش می‌شوند.</p><span class="how css">کد خود بازی</span></div>
+    <div class="idea"><h3>حدس درست / غلط</h3><p>درست: کاشی‌های فیروزه‌ای و طلایی مثل کاغذ رنگی می‌ریزند و امتیاز تیم «پاپ» می‌کند. غلط: کارت حدس تکان می‌خورد و خاکستری می‌شود.</p><span class="how css">کد خود بازی (جایگزین کاغذ رنگی فعلی)</span></div>
+    <div class="idea"><h3>پایان بازی</h3><p>جام از وسط کلاف نخِ بازشده بیرون می‌آید، رنگ تیم برنده کل صفحه را پر می‌کند و جایزه‌ها یکی‌یکی مثل مدال آویزان می‌شوند.</p><span class="how mg">مگنیفیک: انیمیشن جام و مدال‌ها</span></div>
+  </div>
+  <p class="note">حرکت‌های داخل بازی را با کد خود برنامه می‌سازم تا سبک و روان بمانند و حجم برنامه بالا نرود. مگنیفیک را برای سه چیز پیشنهاد می‌کنم که تصویرسازی حرفه‌ای لازم دارند: لوگوی متحرک، شخصیت حدس‌زن و جام پایان بازی.</p>
+</section>
+</div>
+
+<script>
+(function(){
+const fa=n=>String(n).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
+const P={farshad:['🦔','فرشاد'],ali:['🐧','علی'],reza:['🦊','رضا'],kian:['🐼','کیان'],leila:['🐰','لیلا'],negar:['🐱','نگار'],sara:['🦉','سارا'],maryam:['🐢','مریم'],nima:['🐻','نیما']};
+const T0=['farshad','ali','reza','kian','leila','negar'], T1=['sara','maryam','nima'];
+const CL=['ali','reza','kian','leila','negar'];
+const av=id=>`<span class="av">${P[id][0]}</span>`;
+const ico=(id,s=17)=>`<svg width="${s}" height="${s}"><use href="#${id}"/></svg>`;
+const yarn=s=>`<svg width="${s}" height="${s}"><use href="#yarn"/></svg>`;
+const top=(on=0,s0=2,s1=1)=>`<div class="row"><span class="ib">${ico('back')}</span><div class="sb"><div class="sc t0 ${on===0?'on':''}">فیروزه <b>${fa(s0)}</b></div><div class="rnd">دور<b>${fa(2)} از ${fa(4)}</b></div><div class="sc t1 ${on===1?'on':''}">آجری <b>${fa(s1)}</b></div></div><span class="ib">${ico('snd')}</span></div>`;
+const gbar=(me=false)=>`<div class="gb t0 ${me?'me':''}"><span>🎯 حدس‌زن</span>${av('farshad')}<b>${me?'تو':'فرشاد'}</b><span class="tm">تیم فیروزه</span></div>`;
+const tmr=(sec,total,low)=>`<div class="tmr ${low?'low':''}"><div class="bar"><i style="width:${Math.round(sec/total*100)}%"></i></div><b>${fa(sec)}</b></div>`;
+const st=(ids,done)=>`<div class="st">${ids.map(i=>`<span class="${done.includes(i)?'d':''}">${av(i)}${P[i][1]}</span>`).join('')}</div>`;
+const word=(w,sm)=>`<div class="word ${sm?'sm':''}"><span>واژه‌ی مخفی</span><b>${w}</b></div>`;
+const game=(body,{me=false,timer='',on=0}={})=>`${top(on)}${gbar(me)}${timer}${body}`;
+const by=id=>`<span class="by">${av(id)}${P[id][1]}</span>`;
+const clues=(mode)=>{
+  const L=[['برگ','ali'],['مهر','reza'],['باران','kian'],['باران','leila'],['زرد','negar']];
+  return `<div class="clues">${L.map(([t,id],i)=>{
+    let cls='',tag='';
+    if(t==='باران'){cls='dup';tag='<em>تکراری</em>'}
+    if(t==='مهر'){
+      if(mode==='strike'){cls='mine';tag='<em style="background:#FCE7DC;color:#E0662E">۱ از ۳</em>'}
+      else if(mode==='live'){cls='part';tag='<em>۱ از ۳</em>'}
+      else{cls='rm';tag='<em>حذف حریف</em>'}
+    }
+    return `<div class="clue ${cls}"><span class="t">${t}</span>${tag}${mode==='strike'?'':by(id)}</div>`}).join('')}</div>`;
+};
+const waitHost=t=>`<div class="wait-host"><span class="dots3"><i></i><i></i><i></i></span>${t}</div>`;
+
+const S=[];
+const add=(sec,label,html)=>S.push({sec,label,html});
+
+/* ---- HOME ---- */
+const H={id:'s-home',title:'شروع',note:'صفحه‌ی اول و قانون‌ها'};
+add(H,'<b>صفحه‌ی شروع</b> · ورود به اتاق بالاتر از ساختن',`
+  <div class="center" style="padding-top:6px"><span class="wm" style="font-size:44px">تک‌سرنخ ${yarn(30)}</span><div class="muted" style="font-size:13px">یک کلمه بگو، سرنخ را برسان.</div></div>
+  <div class="card" style="display:flex;flex-direction:column;gap:8px">
+    <div class="field">اسمت<div class="inp">فرشاد</div></div>
+    <div class="avs"><span>🐧</span><span class="on">🦔</span><span>🦊</span><span>🐼</span><span>🦉</span><span>🐢</span></div>
+  </div>
+  <div class="card" style="display:flex;flex-direction:column;gap:8px;border:2px solid var(--k-t1)">
+    <div class="disp" style="font-size:20px;color:var(--k-t1)">ورود به اتاق دوستان</div>
+    <div class="code-in">۸۱۴۵</div>
+    <div class="btn warm">ورود به اتاق</div>
+  </div>
+  <div class="or">یا اگر میزبانی</div>
+  <div class="btn ghost">ساختن اتاق جدید</div>
+  <div class="link">بازی چطوری است؟</div>`);
+add(H,'<b>بازگشت به اتاق</b> · وقتی بازی نیمه‌کاره مانده',`
+  <div class="center" style="padding-top:6px"><span class="wm" style="font-size:44px">تک‌سرنخ ${yarn(30)}</span></div>
+  <div class="card" style="display:flex;flex-direction:column;gap:8px">
+    <div class="field">اسمت<div class="inp">فرشاد</div></div>
+    <div class="avs"><span>🐧</span><span class="on">🦔</span><span>🦊</span><span>🐼</span><span>🦉</span><span>🐢</span></div>
+  </div>
+  <div class="resume"><span>بازگشت به اتاق <b class="disp" style="font-size:18px">۸۱۴۵</b></span>${ico('back',16)}</div>
+  <div class="card" style="display:flex;flex-direction:column;gap:8px">
+    <div class="disp" style="font-size:20px;color:var(--k-t1)">ورود به اتاق دوستان</div>
+    <div class="code-in" style="color:#B6A397;font-family:var(--ui);font-size:14px;letter-spacing:0">کد ۴ رقمی اتاق</div>
+    <div class="btn off">ورود به اتاق</div>
+  </div>
+  <div class="or">یا اگر میزبانی</div>
+  <div class="btn">ساختن اتاق جدید</div>`);
+add(H,'<b>قانون‌های بازی</b>',`
+  <div class="center" style="padding-top:6px"><span class="wm" style="font-size:44px">تک‌سرنخ ${yarn(30)}</span></div>
+  <div class="dim"><div class="sheet">
+    <div class="disp" style="font-size:24px;color:var(--k-lapis)">قانون‌های تک‌سرنخ</div>
+    <ol>
+      <li>بازیکن‌ها دو تیم می‌شوند. در هر نوبت یک نفر <b>حدس‌زن</b> است و واژه را نمی‌بیند. تا همه یک‌بار حدس نزده‌اند، کسی دوباره حدس‌زن نمی‌شود.</li>
+      <li>هم‌تیمی‌ها از بین سه واژه یکی را انتخاب می‌کنند و هر کدام <b>فقط یک کلمه</b> سرنخ می‌نویسند.</li>
+      <li>سرنخ‌های تکراری خودکار <b>خط می‌خورند</b>.</li>
+      <li>تیم <b>حریف</b> می‌تواند خط بزند؛ سرنخی که <b>بیشتر</b> اعضای حریف خطش بزنند حذف می‌شود.</li>
+      <li>سرنخ‌های باقی‌مانده به حدس‌زن می‌رسد. حدس درست یعنی <b>یک امتیاز</b>.</li>
+      <li>حدس نزدیک را همه با رأی قبول یا رد می‌کنند.</li>
+    </ol>
+    <div class="btn">فهمیدم</div>
+  </div></div>`);
+add(H,'<b>بیرون شدن از اتاق</b>',`
+  <div class="wait"><div class="big">👋</div><h3>میزبان تو را از اتاق بیرون کرد</h3><p>می‌توانی با کد دیگری وارد شوی.</p></div>
+  <div class="btn">باشه</div>`);
+
+/* ---- LOBBY ---- */
+const LB={id:'s-lobby',title:'لابی'};
+const teamsHtml=(host)=>`<div class="teams">
+  <div class="team t0"><h4>تیم فیروزه <small>${fa(5)}</small></h4>
+    <div class="pl ${host?'me':''}">${av('farshad')}فرشاد <span style="color:var(--k-gold)">👑</span></div>
+    ${['ali','reza','kian','negar'].map(i=>`<div class="pl ${!host&&i==='ali'?'me':''} ${i==='negar'?'off':''}">${av(i)}${P[i][1]}${host?'<span class="x">✕</span>':''}</div>`).join('')}
+    ${host?'<div class="bot">+ ربات</div>':''}
+  </div>
+  <div class="team t1"><h4>تیم آجری <small>${fa(3)}</small></h4>
+    ${T1.map(i=>`<div class="pl">${av(i)}${P[i][1]}${host?'<span class="x">✕</span>':''}</div>`).join('')}
+    ${host?'<div class="bot">+ ربات</div>':''}
+  </div></div>`;
+add(LB,'<b>لابی میزبان</b> · تنظیمات و شروع',`
+  <div class="row between"><span class="ib">${ico('back')}</span><span class="wm" style="font-size:24px">تک‌سرنخ ${yarn(18)}</span><span class="ib">${ico('snd')}</span></div>
+  <div class="card room"><div><div class="lbl">کد اتاق</div><div class="code" style="font-size:38px"><i>۸</i><i>۱</i><i>۴</i><i>۵</i></div></div><span class="btn sm ghost">دعوت</span><div class="qr"><div></div></div></div>
+  ${teamsHtml(true)}
+  <div class="row between"><span class="btn sm ghost" style="height:30px">⤨ چیدن تصادفی</span><span class="hint">برای جابه‌جایی روی اسم بزن</span></div>
+  <div class="card" style="padding:3px 11px">
+    <div class="stepper"><span>تعداد دور</span><div class="c"><span>+</span><b>${fa(4)}</b><span>−</span></div></div>
+    <div class="stepper"><span>زمان سرنخ</span><div class="c"><span>+</span><b>${fa(60)}<small>ثانیه</small></b><span>−</span></div></div>
+    <div class="stepper"><span>زمان حدس</span><div class="c"><span>+</span><b>${fa(45)}<small>ثانیه</small></b><span>−</span></div></div>
+  </div>
+  <div class="btn">شروع بازی</div>`);
+add(LB,'<b>لابی مهمان</b> · منتظر میزبان',`
+  <div class="row between"><span class="ib">${ico('back')}</span><span class="wm" style="font-size:24px">تک‌سرنخ ${yarn(18)}</span><span class="ib">${ico('snd')}</span></div>
+  <div class="card room"><div><div class="lbl">کد اتاق</div><div class="code">۸۱۴۵</div><span class="btn sm ghost" style="margin-top:4px">دعوت دوستان</span></div><div class="qr"><div></div></div></div>
+  ${teamsHtml(false)}
+  <div class="card center" style="font-size:12px"><b>تنظیمات:</b> ${fa(4)} دور · سرنخ ${fa(60)} ثانیه · حدس ${fa(45)} ثانیه</div>
+  <div class="grow"></div>
+  <div class="card center" style="background:var(--k-soft);border:0">${waitHost('منتظر شروع از طرف میزبان')}</div>`);
+add(LB,'<b>قطع ارتباط با میزبان</b> · نوار هشدار بالای هر صفحه',`
+  <div class="banner">ارتباط با میزبان قطع شده؛ منتظر برگشتش هستیم…</div>
+  <div class="row between"><span class="ib">${ico('back')}</span><span class="wm" style="font-size:24px">تک‌سرنخ ${yarn(18)}</span><span class="ib">${ico('snd')}</span></div>
+  <div class="card room"><div><div class="lbl">کد اتاق</div><div class="code">۸۱۴۵</div></div><div class="qr"><div></div></div></div>
+  ${teamsHtml(false)}
+  <div class="grow"></div>
+  <div class="toast">لینک دعوت کپی شد</div>`);
+
+/* ---- PICK ---- */
+const PK={id:'s-pick',title:'انتخاب واژه',note:'بدون زمان؛ زمان بعد از انتخاب شروع می‌شود'};
+add(PK,'<b>هم‌تیمی حدس‌زن</b> (علی) · رأی به یکی از سه واژه',game(`
+  <div class="role">یک واژه برای <b>فرشاد</b> انتخاب کن</div>
+  <div class="opt"><b>رنگین‌کمان</b><span class="v">🐼</span></div>
+  <div class="opt on"><b>پاییز</b><span class="v">🐧🦊🐰</span></div>
+  <div class="opt"><b>تصادف</b><span class="v"></span></div>
+  ${st(CL,['ali','reza','leila'])}
+  <div class="grow"></div>
+  <div class="btn">تأیید</div>
+  <div class="hint center">انتخاب بیشترِ تیم، واژه‌ی اصلی می‌شود.</div>`));
+add(PK,'<b>بعد از تأیید</b> · منتظر بقیه، با امکان تغییر',game(`
+  <div class="role">یک واژه برای <b>فرشاد</b> انتخاب کن</div>
+  <div class="opt" style="opacity:.6"><b>رنگین‌کمان</b><span class="v">🐼</span></div>
+  <div class="opt on"><b>پاییز</b><span class="v">🐧🦊🐰</span></div>
+  <div class="opt" style="opacity:.6"><b>تصادف</b><span class="v"></span></div>
+  ${st(CL,['ali','reza','leila','kian'])}
+  <div class="grow"></div>
+  <div class="btn ghost">منتظر بقیه… (تغییر انتخاب)</div>`));
+add(PK,'<b>حدس‌زن</b> (فرشاد)',game(`
+  <div class="wait"><div class="big">🙈</div><h3>تو حدس‌زنی!</h3><p>چشم‌هایت را ببند. هم‌تیمی‌هایت دارند واژه انتخاب می‌کنند.</p>${st(CL,['ali','reza','leila'])}</div>`,{me:true}));
+add(PK,'<b>تیم حریف</b> (سارا)',game(`
+  <div class="wait"><div class="big">🤔</div><h3>تیم فیروزه دارد واژه انتخاب می‌کند</h3><p>وقتی واژه انتخاب شد، تو هم آن را می‌بینی.</p>${st(CL,['ali','reza','leila'])}</div>`));
+
+/* ---- CLUE ---- */
+const CU={id:'s-clue',title:'نوشتن سرنخ',note:'زمان‌دار'};
+add(CU,'<b>هم‌تیمی</b> · کادر خیلی بزرگ با فونت درشت',game(`
+  ${word('پاییز')}
+  <div class="cbox"><span class="muted" style="font-size:12px">سرنخ یک‌کلمه‌ای برای فرشاد</span><div class="w">برگ</div><span class="hint">فقط یک کلمه. تکراری‌ها خط می‌خورند!</span></div>
+  <div class="btn">ثبت سرنخ</div>
+  ${st(CL,['reza'])}`,{timer:tmr(38,60)}));
+add(CU,'<b>سرنخ نامعتبر</b> · مثلاً دو کلمه یا خود واژه',game(`
+  ${word('پاییز')}
+  <div class="cbox bad"><span class="muted" style="font-size:12px">سرنخ یک‌کلمه‌ای برای فرشاد</span><div class="w" style="font-size:44px">برگ زرد</div><span class="hint" style="color:var(--k-bad);font-weight:700">فقط یک کلمه بنویس</span></div>
+  <div class="btn off">ثبت سرنخ</div>
+  ${st(CL,['reza'])}`,{timer:tmr(24,60)}));
+add(CU,'<b>سرنخ ثبت شد</b> · با امکان ویرایش',game(`
+  ${word('پاییز')}
+  <div class="cbox sent"><span class="muted" style="font-size:12px">سرنخ تو</span><div class="w">برگ</div><span class="btn sm ghost">ویرایش</span></div>
+  ${st(CL,['ali','reza','kian'])}`,{timer:tmr(8,60,true)}));
+add(CU,'<b>حدس‌زن</b>',game(`
+  <div class="wait"><div class="big">🙈</div><h3>تو حدس‌زنی!</h3><p>چشم‌هایت را ببند. هم‌تیمی‌هایت دارند سرنخ می‌نویسند.</p>${st(CL,['ali','reza'])}</div>`,{me:true,timer:tmr(38,60)}));
+add(CU,'<b>تیم حریف</b> · واژه و زمان را می‌بیند',game(`
+  <div class="role">تیم فیروزه سرنخ می‌نویسد؛ آماده‌ی خط زدن باش</div>
+  ${word('پاییز')}
+  ${st(CL,['ali','reza'])}
+  <div class="grow"></div>
+  <div class="muted center" style="font-size:12px">وقتی همه نوشتند، سرنخ‌ها را می‌بینی و می‌توانی آن‌هایی را که زیادی لو می‌دهند خط بزنی.</div>`,{timer:tmr(38,60)}));
+
+/* ---- FILTER ---- */
+const FL={id:'s-filter',title:'خط‌زدن سرنخ‌ها',note:'حذف با رأی بیشترِ حریف'};
+add(FL,'<b>تیم حریف</b> (سارا) · لمس برای خط زدن',game(`
+  <div class="role">سرنخ‌هایی را که زیادی لو می‌دهند <b>خط بزن</b></div>
+  ${word('پاییز',true)}
+  ${clues('strike')}
+  <div class="hint center">سرنخی که بیشتر اعضای تیمت خطش بزنند حذف می‌شود.</div>
+  ${st(T1,['maryam'])}
+  <div class="grow"></div>
+  <div class="btn warm">تأیید</div>`));
+add(FL,'<b>هم‌تیمی</b> (علی) · تماشای خط‌زدن',game(`
+  <div class="role">تیم آجری دارد سرنخ‌ها را خط می‌زند</div>
+  ${word('پاییز',true)}
+  ${clues('live')}
+  ${st(T1,['maryam'])}`));
+add(FL,'<b>حدس‌زن</b>',game(`
+  <div class="wait"><div class="big">✂️</div><h3>حریف دارد سرنخ‌ها را بررسی می‌کند</h3>${st(T1,['maryam','sara'])}</div>`,{me:true}));
+
+/* ---- GUESS ---- */
+const GS={id:'s-guess',title:'حدس',note:'سرنخ‌ها با اسم نویسنده'};
+add(GS,'<b>حدس‌زن</b> · فقط سرنخ‌های باقی‌مانده',game(`
+  <div class="role">سرنخ‌های تیمت رسید. حدست چیست؟</div>
+  <div class="clues">
+    <div class="clue big"><span class="t">برگ</span>${by('ali')}</div>
+    <div class="clue big"><span class="t">زرد</span>${by('negar')}</div>
+  </div>
+  <div class="grow"></div>
+  <div class="gin"><span>پاییزی</span><div class="btn">حدس</div></div>
+  <div class="btn ghost">نمی‌دانم</div>`,{me:true,timer:tmr(31,45)}));
+add(GS,'<b>همه حذف شدند</b> · حالت خاص',game(`
+  <div class="role">سرنخ‌های تیمت رسید. حدست چیست؟</div>
+  <div class="wait"><div class="big">🫥</div><h3>همه‌ی سرنخ‌ها حذف شدند!</h3><p>فقط می‌شود حدس شانسی زد.</p></div>
+  <div class="gin"><span style="color:#9AA8B2;font-family:var(--ui);font-size:14px">حدس تو</span><div class="btn off">حدس</div></div>
+  <div class="btn ghost">نمی‌دانم</div>`,{me:true,timer:tmr(40,45)}));
+add(GS,'<b>بقیه</b> · تماشا',game(`
+  <div class="role"><b>فرشاد</b> دارد فکر می‌کند…</div>
+  ${word('پاییز',true)}
+  ${clues('view')}`,{timer:tmr(31,45)}));
+
+/* ---- VOTE ---- */
+const VT={id:'s-vote',title:'رأی برای حدس نزدیک',note:'همه‌ی گوشی‌ها'};
+add(VT,'<b>همه</b> · حدس درشت بالای صفحه',game(`
+  <div class="role center" style="font-size:15px"><b>این حدس قبول است؟</b></div>
+  <div class="gcard"><span class="muted">حدس فرشاد</span><b>پاییزی</b></div>
+  ${word('پاییز',true)}
+  <div class="votes"><div class="vote ok on">قبول است</div><div class="vote no">قبول نیست</div></div>
+  <div class="grow"></div>
+  ${st([...T0,...T1].filter(i=>i!=='negar'),['ali','sara','reza','kian'])}`,{timer:tmr(12,20)}));
+
+/* ---- REVEAL ---- */
+const RV={id:'s-reveal',title:'نتیجه‌ی نوبت'};
+add(RV,'<b>حدس درست</b> · میزبان',game(`
+  <div class="res win"><h3>درست بود!</h3><p>یک امتیاز برای تیم فیروزه</p></div>
+  <div class="gcard ok"><span class="muted">حدس فرشاد</span><b>پاییزی</b></div>
+  <div class="center muted" style="font-size:11px">رأی: ${fa(6)} موافق، ${fa(2)} مخالف</div>
+  ${clues('view').replace('class="clues"','class="clues" style="transform:scale(.92);transform-origin:top"')}
+  <div class="grow"></div>
+  <div class="btn">نوبت بعدی</div>`).replace('فیروزه <b>۲</b>','فیروزه <b>۳</b>'));
+add(RV,'<b>غلط، نمی‌دانم یا وقت تمام</b> · مهمان',game(`
+  <div class="res lose"><h3>وقت تمام شد</h3><p>امتیازی نگرفتید</p></div>
+  ${word('پاییز')}
+  ${clues('view')}
+  <div class="grow"></div>
+  ${waitHost('منتظر میزبان')}`));
+
+/* ---- END ---- */
+const EN={id:'s-end',title:'پایان بازی'};
+add(EN,'<b>تیم برنده و جایزه‌ها</b> · میزبان',`
+  <div class="winner"><div class="trophy">🏆</div><h3>تیم فیروزه برد!</h3><div class="fin">۵ — ۳</div></div>
+  <div class="disp" style="font-size:20px">جایزه‌ها</div>
+  <div class="aw"><span class="medal">🧶</span><div><b>سرنخ طلایی</b><span>${P.ali[0]} علی</span><small>بیشترین سرنخی که به حدس درست رسید</small></div></div>
+  <div class="aw"><span class="medal">🎯</span><div><b>حدس‌زن تیزبین</b><span>${P.farshad[0]} فرشاد</span><small>بیشترین حدس درست</small></div></div>
+  <div class="aw"><span class="medal">✂️</span><div><b>قیچی طلایی</b><span>${P.sara[0]} سارا</span><small>بیشترین سرنخ خط‌خورده‌ی حریف</small></div></div>
+  <div class="aw"><span class="medal">⚡</span><div><b>برق‌آسا</b><span>${P.nima[0]} نیما</span><small>سریع‌ترین حدس درست · ${fa('4.2')} ثانیه</small></div></div>
+  <div class="grow"></div>
+  <div class="btn">دوباره با همین جمع</div>
+  <div class="btn ghost" style="height:40px">خروج</div>`);
+add(EN,'<b>مساوی</b> · مهمان',`
+  <div class="winner" style="background:var(--k-lapis)"><div class="trophy">🤝</div><h3>مساوی!</h3><div class="fin">۴ — ۴</div></div>
+  <div class="disp" style="font-size:20px">جایزه‌ها</div>
+  <div class="aw"><span class="medal">👯</span><div><b>هم‌فکر</b><span>${P.kian[0]} کیان</span><small>بیشترین سرنخ تکراری با هم‌تیمی‌ها</small></div></div>
+  <div class="aw"><span class="medal">🔥</span><div><b>بی‌پروا</b><span>${P.reza[0]} رضا</span><small>سرنخ‌هایش بیشتر از همه خط خورد</small></div></div>
+  <div class="grow"></div>
+  <div class="card center" style="background:var(--k-soft);border:0;font-size:12px">میزبان می‌تواند بازی را دوباره شروع کند</div>
+  <div class="btn ghost" style="height:40px">خروج</div>`);
+
+/* render */
+const root=document.getElementById('root');
+const secs=[];S.forEach(x=>{if(!secs.includes(x.sec))secs.push(x.sec)});
+root.innerHTML=secs.map(sec=>`<section class="phase" id="${sec.id}"><h2>${sec.title}${sec.note?` <small>${sec.note}</small>`:''}</h2><div class="phones">${
+  S.filter(x=>x.sec===sec).map(x=>`<div class="col"><div class="phone"><div class="s">${x.html}</div></div><small>${x.label}</small></div>`).join('')
+}</div></section>`).join('');
+root.style.display='flex';root.style.flexDirection='column';root.style.gap='44px';
+})();
+</script>

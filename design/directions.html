@@ -1,0 +1,279 @@
+<title>تک‌سرنخ، دو مسیر طراحی</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lalezar&family=Noto+Kufi+Arabic:wght@500;700;900&family=Vazirmatn:wght@400;500;700;900&display=swap">
+<style>
+/* Layout: page = two stacked "direction" bands, each a header + horizontally-scrolling row of 4 phone mockups */
+:root{
+  --bg:#F4F5F7; --fg:#18181C; --muted:#6B6B75; --line:#E2E3E8; --chip:#FFFFFF;
+  --ui:'Vazirmatn', Tahoma, sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#121214;--fg:#F1F1F3;--muted:#9A9AA4;--line:#2A2A30;--chip:#1C1C20;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121214;--fg:#F1F1F3;--muted:#9A9AA4;--line:#2A2A30;--chip:#1C1C20;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--ui);direction:rtl;line-height:1.7;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 48px}
+.wrap{max-width:1240px;margin:0 auto;display:flex;flex-direction:column;gap:56px}
+header.top h1{font-size:28px;margin:0 0 6px;font-weight:900;text-wrap:balance}
+header.top p{margin:0;color:var(--muted);max-width:62ch}
+.dir{display:flex;flex-direction:column;gap:18px}
+.dir-head{display:flex;flex-wrap:wrap;gap:16px 28px;align-items:flex-end;justify-content:space-between}
+.dir-head h2{margin:0;font-size:24px;font-weight:900}
+.dir-head .tag{display:inline-block;font-size:13px;font-weight:700;padding:2px 10px;border-radius:999px;border:1px solid var(--line);background:var(--chip);margin-inline-start:8px;vertical-align:middle}
+.dir-head p{margin:4px 0 0;color:var(--muted);max-width:60ch}
+.swatches{display:flex;gap:8px;flex-wrap:wrap}
+.sw{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;color:var(--muted)}
+.sw i{width:42px;height:42px;border-radius:12px;border:1px solid var(--line);display:block}
+.phones{display:flex;gap:22px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 2px 18px;min-width:0}
+.phone-col{flex:0 0 auto;scroll-snap-align:start;display:flex;flex-direction:column;gap:8px;align-items:center}
+.phone-col small{color:var(--muted);font-size:13px}
+.phone{width:280px;height:580px;border-radius:38px;padding:10px;background:#0c0c0e;box-shadow:0 20px 40px -18px rgba(0,0,0,.35)}
+.screen{width:100%;height:100%;border-radius:30px;overflow:hidden;position:relative;display:flex;flex-direction:column;gap:10px;padding:16px 14px}
+.logo-row{display:flex;gap:18px;flex-wrap:wrap;align-items:center}
+.logo-card{border-radius:20px;padding:18px 26px;display:flex;align-items:center;gap:14px}
+svg.foot{width:1em;height:1em}
+
+/* ============ Direction A: Kashi (tile) ============ */
+.A{--a-bg:#EEF4F3;--a-card:#FFFFFF;--a-ink:#12263A;--a-muted:#5E7180;--a-line:#D6E3E1;
+   --a-t1:#0B8F94;--a-t1s:#DDF1F0;--a-t2:#E0662E;--a-t2s:#FCE7DC;--a-gold:#E9B23A;--a-lapis:#1E3A8A;
+   --a-disp:'Lalezar','Vazirmatn',sans-serif}
+.A .screen{background:var(--a-bg);color:var(--a-ink);font-family:var(--ui);
+  background-image:radial-gradient(circle at 50% 50%, transparent 9px, transparent 9px),
+   conic-gradient(from 45deg at 50% 50%, rgba(11,143,148,.06) 0 25%, transparent 0 50%, rgba(11,143,148,.06) 0 75%, transparent 0);
+  background-size:28px 28px}
+.A .bar{display:flex;align-items:center;justify-content:space-between}
+.A .wm{font-family:var(--a-disp);font-size:26px;line-height:1;color:var(--a-lapis);display:flex;align-items:center;gap:6px}
+.A .wm .f{color:var(--a-t2);font-size:18px}
+.A .card{background:var(--a-card);border-radius:18px;padding:12px;border:1px solid var(--a-line)}
+.A .lbl{font-size:11px;color:var(--a-muted)}
+.A .code{font-family:var(--a-disp);font-size:46px;line-height:1;color:var(--a-ink);letter-spacing:.04em}
+.A .teams{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.A .team{border-radius:16px;padding:10px;display:flex;flex-direction:column;gap:6px}
+.A .team h4{margin:0;font-family:var(--a-disp);font-weight:400;font-size:19px;line-height:1.2}
+.A .t1{background:var(--a-t1s)} .A .t1 h4{color:var(--a-t1)}
+.A .t2{background:var(--a-t2s)} .A .t2 h4{color:var(--a-t2)}
+.A .pl{background:#fff;border-radius:10px;padding:4px 8px;font-size:13px;display:flex;gap:6px;align-items:center}
+.A .btn{border-radius:16px;height:52px;display:grid;place-items:center;font-family:var(--a-disp);font-size:22px;color:#fff;background:var(--a-lapis);box-shadow:inset 0 -4px 0 rgba(0,0,0,.18)}
+.A .btn.join{background:var(--a-t2)}
+.A .ghost{border:2px dashed var(--a-line);border-radius:14px;padding:8px;text-align:center;font-size:12px;color:var(--a-muted)}
+.A .hud{display:flex;gap:6px;align-items:center}
+.A .score{flex:1;border-radius:12px;padding:6px 10px;display:flex;justify-content:space-between;font-size:13px;font-weight:700}
+.A .score b{font-family:var(--a-disp);font-weight:400;font-size:20px;line-height:1}
+.A .timer{height:10px;border-radius:99px;background:var(--a-line);overflow:hidden}
+.A .timer i{display:block;height:100%;width:62%;background:linear-gradient(90deg,var(--a-gold),var(--a-t2));border-radius:99px;margin-inline-start:auto}
+.A .guesser{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--a-muted)}
+.A .guesser b{color:var(--a-ink)}
+.A .pick{background:#fff;border:2px solid var(--a-line);border-radius:18px;padding:14px;display:flex;justify-content:space-between;align-items:center}
+.A .pick span{font-family:var(--a-disp);font-size:30px;line-height:1}
+.A .pick.on{border-color:var(--a-t1);background:var(--a-t1s)}
+.A .votes{display:flex;gap:2px;font-size:14px}
+.A .secret{border-radius:18px;padding:10px 14px;background:var(--a-lapis);color:#fff;display:flex;justify-content:space-between;align-items:center}
+.A .secret span{font-family:var(--a-disp);font-size:34px;line-height:1;color:var(--a-gold)}
+.A .input{flex:1;background:#fff;border:3px solid var(--a-t1);border-radius:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.A .input .w{font-family:var(--a-disp);font-size:58px;line-height:1;color:var(--a-ink)}
+.A .input .w::after{content:"";display:inline-block;width:3px;height:48px;background:var(--a-t1);margin-inline-start:4px;vertical-align:-6px}
+.A .clue{background:#fff;border:1px solid var(--a-line);border-radius:14px;padding:8px 12px;display:flex;justify-content:space-between;align-items:center}
+.A .clue span{font-family:var(--a-disp);font-size:26px;line-height:1.1}
+.A .clue em{font-style:normal;font-size:11px;color:var(--a-muted)}
+.A .clue.dup span{color:#C0392B;text-decoration:line-through;text-decoration-thickness:3px}
+.A .clue.struck{background:var(--a-t2s);border-color:var(--a-t2)}
+.A .clue.struck span{text-decoration:line-through;text-decoration-color:var(--a-t2);text-decoration-thickness:3px;opacity:.6}
+.A .dots{display:flex;gap:3px}.A .dots i{width:8px;height:8px;border-radius:50%;background:var(--a-line)}.A .dots i.on{background:var(--a-t2)}
+.A-logo{background:#EEF4F3;color:#1E3A8A}
+
+/* ============ Direction B: Shab-neshini (night party) ============ */
+.B{--b-bg:#1B1033;--b-bg2:#2A1A4D;--b-card:#2D1D52;--b-ink:#FFF7EC;--b-muted:#B9A9D9;
+   --b-t1:#C8F04B;--b-t1d:#86A81C;--b-t2:#FF6FA8;--b-t2d:#C23A73;--b-sun:#FFC94A;
+   --b-disp:'Noto Kufi Arabic','Vazirmatn',sans-serif}
+.B .screen{background:radial-gradient(120% 70% at 50% 0%, var(--b-bg2), var(--b-bg) 70%);color:var(--b-ink);font-family:var(--ui)}
+.B .bar{display:flex;align-items:center;justify-content:space-between}
+.B .wm{font-family:var(--b-disp);font-weight:900;font-size:20px;line-height:1;display:flex;align-items:center;gap:6px}
+.B .wm .f{color:var(--b-sun);font-size:20px}
+.B .card{background:var(--b-card);border-radius:22px;padding:12px;border:2px solid rgba(255,255,255,.06)}
+.B .lbl{font-size:11px;color:var(--b-muted)}
+.B .code{font-family:var(--b-disp);font-weight:900;font-size:44px;line-height:1.1;color:var(--b-sun)}
+.B .teams{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.B .team{border-radius:20px;padding:10px;display:flex;flex-direction:column;gap:6px;background:var(--b-card)}
+.B .team h4{margin:0;font-family:var(--b-disp);font-weight:900;font-size:15px}
+.B .t1{box-shadow:inset 0 0 0 2px var(--b-t1)} .B .t1 h4{color:var(--b-t1)}
+.B .t2{box-shadow:inset 0 0 0 2px var(--b-t2)} .B .t2 h4{color:var(--b-t2)}
+.B .pl{background:rgba(255,255,255,.07);border-radius:12px;padding:4px 8px;font-size:13px;display:flex;gap:6px;align-items:center}
+.B .btn{border-radius:20px;height:54px;display:grid;place-items:center;font-family:var(--b-disp);font-weight:900;font-size:18px;color:#1B1033;background:var(--b-sun);box-shadow:0 5px 0 #C9901A}
+.B .btn.join{background:var(--b-t2);color:#fff;box-shadow:0 5px 0 var(--b-t2d)}
+.B .ghost{border:2px dashed rgba(255,255,255,.15);border-radius:14px;padding:8px;text-align:center;font-size:12px;color:var(--b-muted)}
+.B .hud{display:flex;gap:6px;align-items:center}
+.B .score{flex:1;border-radius:14px;padding:6px 10px;display:flex;justify-content:space-between;font-size:12px;font-weight:700;background:var(--b-card)}
+.B .score b{font-family:var(--b-disp);font-size:18px;line-height:1}
+.B .s1{box-shadow:inset 0 0 0 2px var(--b-t1)} .B .s1 b{color:var(--b-t1)}
+.B .s2 b{color:var(--b-t2)}
+.B .timer{display:flex;align-items:center;gap:8px}
+.B .ring{width:44px;height:44px;border-radius:50%;background:conic-gradient(var(--b-sun) 0 62%, rgba(255,255,255,.1) 0);display:grid;place-items:center}
+.B .ring b{width:34px;height:34px;border-radius:50%;background:var(--b-bg);display:grid;place-items:center;font-family:var(--b-disp);font-size:14px}
+.B .guesser{font-size:13px;color:var(--b-muted)} .B .guesser b{color:var(--b-ink)}
+.B .pick{background:var(--b-card);border-radius:20px;padding:14px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 4px 0 rgba(0,0,0,.35)}
+.B .pick span{font-family:var(--b-disp);font-weight:900;font-size:24px;line-height:1.2}
+.B .pick.on{background:var(--b-t1);color:#1B1033;box-shadow:0 4px 0 var(--b-t1d)}
+.B .votes{display:flex;gap:2px;font-size:14px}
+.B .secret{border-radius:20px;padding:10px 14px;background:linear-gradient(135deg,var(--b-t2),#FF9A6B);display:flex;justify-content:space-between;align-items:center;color:#fff}
+.B .secret span{font-family:var(--b-disp);font-weight:900;font-size:28px;line-height:1.1}
+.B .input{flex:1;background:#FFF7EC;color:#1B1033;border-radius:26px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;box-shadow:0 6px 0 rgba(0,0,0,.35)}
+.B .input .w{font-family:var(--b-disp);font-weight:900;font-size:46px;line-height:1.2}
+.B .input .w::after{content:"";display:inline-block;width:4px;height:40px;background:var(--b-t2);margin-inline-start:4px;vertical-align:-4px;border-radius:2px}
+.B .clue{background:var(--b-card);border-radius:16px;padding:8px 12px;display:flex;justify-content:space-between;align-items:center}
+.B .clue span{font-family:var(--b-disp);font-weight:900;font-size:20px;line-height:1.3}
+.B .clue em{font-style:normal;font-size:11px;color:var(--b-muted)}
+.B .clue.dup span{color:#FF6B6B;text-decoration:line-through;text-decoration-thickness:3px}
+.B .clue.struck{box-shadow:inset 0 0 0 2px var(--b-t2)}
+.B .clue.struck span{text-decoration:line-through;text-decoration-color:var(--b-t2);text-decoration-thickness:3px;opacity:.55}
+.B .dots{display:flex;gap:3px}.B .dots i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.15)}.B .dots i.on{background:var(--b-t2)}
+.B-logo{background:#1B1033;color:#FFF7EC}
+
+.grow{flex:1}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.foot-trail{display:flex;gap:4px;align-items:center}
+.note{font-size:14px;color:var(--muted);max-width:70ch}
+@media (prefers-reduced-motion:no-preference){.phone{transition:transform .3s}.phone:hover{transform:translateY(-4px)}}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="foot" viewBox="0 0 32 32">
+    <circle cx="13" cy="13" r="10" fill="currentColor"/>
+    <path d="M6 9.5c4 2 10 2 14-1M4.5 15c5 2.5 12 2.5 17-1M8 20.5c3 1.2 8 1 11-1" stroke="#fff" stroke-opacity=".45" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+    <path d="M20 21c3 3 1 6 4 7s5-2 6-1" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+  </symbol>
+</svg>
+
+<div class="wrap">
+<header class="top">
+  <h1>تک‌سرنخ، دو مسیر برای ظاهر بازی</h1>
+  <p>هر مسیر رنگ، فونت، لوگو و چهار صفحه‌ی اصلی (لابی، انتخاب واژه، نوشتن سرنخ، خط‌زدن) را نشان می‌دهد. فقط بگو کدام به دلت نشست، یا از هر کدام چه چیزی را می‌خواهی.</p>
+</header>
+
+<!-- ================= A ================= -->
+<section class="dir A">
+  <div class="dir-head">
+    <div>
+      <h2>الف) کاشی <span class="tag">روشن و گرم</span></h2>
+      <p>الهام از رنگ‌های کاشی ایرانی: فیروزه‌ای و نارنجیِ آجری برای دو تیم، لاجوردی برای دکمه‌ها و طلایی برای واژه‌ی مخفی. فونت تیترها «لاله‌زار» که فارسی و بازیگوش است، متن‌ها «وزیرمتن». زمینه یک طرح کاشیِ خیلی کم‌رنگ دارد.</p>
+    </div>
+    <div class="swatches">
+      <div class="sw"><i style="background:#0B8F94"></i>تیم فیروزه</div>
+      <div class="sw"><i style="background:#E0662E"></i>تیم آجری</div>
+      <div class="sw"><i style="background:#1E3A8A"></i>لاجوردی</div>
+      <div class="sw"><i style="background:#E9B23A"></i>طلایی</div>
+      <div class="sw"><i style="background:#EEF4F3"></i>زمینه</div>
+    </div>
+  </div>
+  <div class="logo-row">
+    <div class="logo-card A-logo"><span style="font-family:'Lalezar',sans-serif;font-size:56px;line-height:1">تک‌سرنخ</span>
+      <span class="foot-trail" style="color:#E0662E;font-size:22px"><svg class="foot" style="transform:rotate(-12deg)"><use href="#foot"/></svg><svg class="foot" style="transform:translateY(-10px) rotate(8deg);opacity:.7"><use href="#foot"/></svg><svg class="foot" style="transform:rotate(-12deg);opacity:.4"><use href="#foot"/></svg></span></div>
+    <span class="note">لوگو: نوشته‌ی «تک‌سرنخ» با کلاف‌های نخ که کم‌رنگ می‌شوند؛ «سرنخ» یعنی سر یک نخ که آدم را به جواب می‌رساند.</span>
+  </div>
+  <div class="phones">
+    <!-- lobby -->
+    <div class="phone-col"><div class="phone"><div class="screen">
+      <div class="bar"><span class="wm">تک‌سرنخ <svg class="foot f"><use href="#foot"/></svg></span><span class="lbl">۳ دور · ۶۰ ثانیه</span></div>
+      <div class="card row"><div><div class="lbl">کد اتاق</div><div class="code">۸۱۴۵</div></div><div style="width:64px;height:64px;border-radius:12px;background:repeating-linear-gradient(90deg,#12263A 0 4px,#fff 0 7px),#fff;opacity:.85"></div></div>
+      <div class="teams">
+        <div class="team t1"><h4>تیم فیروزه</h4><div class="pl">🦔 فرشاد ⭐</div><div class="pl">🐧 علی</div><div class="pl">🦊 رضا</div></div>
+        <div class="team t2"><h4>تیم آجری</h4><div class="pl">🦉 سارا</div><div class="pl">🐢 مریم</div><div class="ghost">جای خالی</div></div>
+      </div>
+      <div class="btn join">پیوستن به تیم آجری</div>
+      <div class="grow"></div>
+      <div class="btn">شروع بازی</div>
+    </div></div><small>لابی</small></div>
+    <!-- pick -->
+    <div class="phone-col"><div class="phone"><div class="screen">
+      <div class="hud"><div class="score t1" style="color:#0B8F94">فیروزه <b>۲</b></div><div class="score t2" style="color:#E0662E">آجری <b>۱</b></div></div>
+      <div class="guesser">حدس‌زننده‌ی این دور: <b>🦔 فرشاد</b></div>
+      <div style="font-family:'Lalezar';font-size:24px;line-height:1.2">یکی را انتخاب کنید</div>
+      <div class="pick"><span>رنگین‌کمان</span><span class="votes">🐧</span></div>
+      <div class="pick on"><span>پاییز</span><span class="votes">🦊 🐧</span></div>
+      <div class="pick"><span>تصادف</span><span class="votes"></span></div>
+      <div class="grow"></div>
+      <div class="lbl" style="text-align:center">فرشاد این صفحه را نمی‌بیند 👀</div>
+    </div></div><small>انتخاب واژه</small></div>
+    <!-- clue -->
+    <div class="phone-col"><div class="phone"><div class="screen">
+      <div class="timer"><i></i></div>
+      <div class="secret"><span>پاییز</span><span style="font-size:13px;opacity:.8">۳۸ ثانیه</span></div>
+      <div class="guesser">سرنخ یک‌کلمه‌ای برای <b>🦔 فرشاد</b></div>
+      <div class="input"><div class="w">برگ</div><div class="lbl">فقط یک کلمه</div></div>
+      <div class="btn">ثبت سرنخ</div>
+    </div></div><small>نوشتن سرنخ</small></div>
+    <!-- strike -->
+    <div class="phone-col"><div class="phone"><div class="screen">
+      <div class="row"><div style="font-family:'Lalezar';font-size:22px;line-height:1.2;color:#E0662E">تیم آجری، خط بزنید</div><div class="dots"><i class="on"></i><i></i></div></div>
+      <div class="lbl">واژه: <b style="color:#12263A">پاییز</b> · حدس‌زننده: فرشاد</div>
+      <div class="clue"><span>برگ</span><em>علی</em></div>
+      <div class="clue struck"><span>مهر</span><em>رضا · ✕ سارا</em></div>
+      <div class="clue dup"><span>باران</span><em>تکراری</em></div>
+      <div class="clue dup"><span>باران</span><em>تکراری</em></div>
+      <div class="grow"></div>
+      <div class="btn join">تأیید، بفرست برای فرشاد</div>
+    </div></div><small>خط‌زدن سرنخ‌ها</small></div>
+  </div>
+</section>
+
+<!-- ================= B ================= -->
+<section class="dir B">
+  <div class="dir-head">
+    <div>
+      <h2>ب) شب‌نشینی <span class="tag">تیره و پرانرژی</span></h2>
+      <p>حال‌وهوای دورهمی شبانه: زمینه‌ی بادمجانیِ تیره، تیم‌ها با سبز لیمویی و صورتی، دکمه‌های برجسته که حس فشار دادن دارند، و تایمر دایره‌ای. فونت تیترها «نوتو کوفی» ضخیم و هندسی، متن‌ها «وزیرمتن». در نور کم مهمانی چشم را اذیت نمی‌کند.</p>
+    </div>
+    <div class="swatches">
+      <div class="sw"><i style="background:#C8F04B"></i>تیم لیمویی</div>
+      <div class="sw"><i style="background:#FF6FA8"></i>تیم صورتی</div>
+      <div class="sw"><i style="background:#FFC94A"></i>آفتابی</div>
+      <div class="sw"><i style="background:#2D1D52"></i>کارت</div>
+      <div class="sw"><i style="background:#1B1033"></i>زمینه</div>
+    </div>
+  </div>
+  <div class="logo-row">
+    <div class="logo-card B-logo"><span style="display:grid;place-items:center;width:64px;height:64px;border-radius:18px;background:#FFC94A;color:#1B1033;font-size:34px"><svg class="foot"><use href="#foot"/></svg></span><span style="font-family:'Noto Kufi Arabic',sans-serif;font-weight:900;font-size:44px;line-height:1.1">تک‌سرنخ</span></div>
+    <span class="note">لوگو: یک کاشیِ آفتابی با کلاف نخی که یک سرش بیرون زده (آیکون برنامه هم همین می‌شود) کنار نوشته‌ی ضخیم «تک‌سرنخ».</span>
+  </div>
+  <div class="phones">
+    <div class="phone-col"><div class="phone"><div class="screen">
+      <div class="bar"><span class="wm"><svg class="foot f"><use href="#foot"/></svg> تک‌سرنخ</span><span class="lbl">۳ دور · ۶۰ ثانیه</span></div>
+      <div class="card row"><div><div class="lbl">کد اتاق</div><div class="code">۸۱۴۵</div></div><div style="width:64px;height:64px;border-radius:12px;background:repeating-linear-gradient(90deg,#1B1033 0 4px,#FFF7EC 0 7px),#FFF7EC"></div></div>
+      <div class="teams">
+        <div class="team t1"><h4>تیم لیمویی</h4><div class="pl">🦔 فرشاد ⭐</div><div class="pl">🐧 علی</div><div class="pl">🦊 رضا</div></div>
+        <div class="team t2"><h4>تیم صورتی</h4><div class="pl">🦉 سارا</div><div class="pl">🐢 مریم</div><div class="ghost">جای خالی</div></div>
+      </div>
+      <div class="btn join">پیوستن به تیم صورتی</div>
+      <div class="grow"></div>
+      <div class="btn">شروع بازی</div>
+    </div></div><small>لابی</small></div>
+    <div class="phone-col"><div class="phone"><div class="screen">
+      <div class="hud"><div class="score s1">لیمویی <b>۲</b></div><div class="score s2">صورتی <b>۱</b></div></div>
+      <div class="guesser">حدس‌زننده‌ی این دور: <b>🦔 فرشاد</b></div>
+      <div style="font-family:'Noto Kufi Arabic';font-weight:900;font-size:19px">یکی را انتخاب کنید</div>
+      <div class="pick"><span>رنگین‌کمان</span><span class="votes">🐧</span></div>
+      <div class="pick on"><span>پاییز</span><span class="votes">🦊 🐧</span></div>
+      <div class="pick"><span>تصادف</span><span class="votes"></span></div>
+      <div class="grow"></div>
+      <div class="lbl" style="text-align:center">فرشاد این صفحه را نمی‌بیند 👀</div>
+    </div></div><small>انتخاب واژه</small></div>
+    <div class="phone-col"><div class="phone"><div class="screen">
+      <div class="row"><div class="secret grow"><span>پاییز</span></div><div class="timer"><div class="ring"><b>۳۸</b></div></div></div>
+      <div class="guesser">سرنخ یک‌کلمه‌ای برای <b>🦔 فرشاد</b></div>
+      <div class="input"><div class="w">برگ</div><div style="font-size:11px;color:#6b5a8a">فقط یک کلمه</div></div>
+      <div class="btn">ثبت سرنخ</div>
+    </div></div><small>نوشتن سرنخ</small></div>
+    <div class="phone-col"><div class="phone"><div class="screen">
+      <div class="row"><div style="font-family:'Noto Kufi Arabic';font-weight:900;font-size:17px;color:#FF6FA8">تیم صورتی، خط بزنید</div><div class="dots"><i class="on"></i><i></i></div></div>
+      <div class="lbl">واژه: <b style="color:#FFF7EC">پاییز</b> · حدس‌زننده: فرشاد</div>
+      <div class="clue"><span>برگ</span><em>علی</em></div>
+      <div class="clue struck"><span>مهر</span><em>رضا · ✕ سارا</em></div>
+      <div class="clue dup"><span>باران</span><em>تکراری</em></div>
+      <div class="clue dup"><span>باران</span><em>تکراری</em></div>
+      <div class="grow"></div>
+      <div class="btn join">تأیید، بفرست برای فرشاد</div>
+    </div></div><small>خط‌زدن سرنخ‌ها</small></div>
+  </div>
+</section>
+
+<p class="note">هر دو فونت رایگان‌اند و داخل خود برنامه قرار می‌گیرند، پس بدون اینترنت هم درست نمایش داده می‌شوند. هر ترکیبی هم ممکن است، مثلاً رنگ‌های «ب» با فونت «الف»، یا حالت روشن و تیره که خودکار با گوشی عوض شود.</p>
+</div>

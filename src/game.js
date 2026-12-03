@@ -1,4 +1,4 @@
-// موتور بازی ردپا — فقط روی گوشی میزبان اجرا می‌شود و حالت کامل را پخش می‌کند.
+// موتور بازی تک‌سرنخ — فقط روی گوشی میزبان اجرا می‌شود و حالت کامل را پخش می‌کند.
 import { clean, validateClue, nearSame, judgeGuess } from './fa.js';
 import { pickThree } from './words.js';
 
