@@ -31,6 +31,7 @@ export function newState(code, hostId) {
     phase: 'lobby',
     settings: { ...DEFAULT_SETTINGS },
     players: {},          // id -> {id,name,avatar,team,online,joinedAt}
+    teamNames: ['فیروزه', 'آجری'],
     scores: [0, 0],
     turnNo: 0,            // شماره‌ی نوبت از 0
     guessed: [[], []],    // کسانی از هر تیم که در این چرخه حدس زده‌اند
@@ -256,6 +257,15 @@ export class HostGame {
     if (a.type === 'join') return this.join(pid, a);
     if (!p) return false;
     switch (a.type) {
+      case 'teamname': {
+        const team = a.team === 1 ? 1 : 0;
+        if (s.phase !== 'lobby' || (pid !== s.hostId && p.team !== team)) return false;
+        const name = String(a.name || '').replace(/\s+/g, ' ').trim().slice(0, 14);
+        if (!name) return false;
+        (s.teamNames ||= ['فیروزه', 'آجری'])[team] = name;
+        this.bump();
+        return true;
+      }
       case 'pick': {
         if (s.phase !== 'pick' || pid === t.guesserId || p.team !== t.team) return false;
         if (t.pickDone.includes(pid)) return false;
@@ -515,7 +525,7 @@ export class HostGame {
     };
     const add = (key, title, desc, r, fmt = (v) => v) => r && out.push({ key, title, desc, pid: r.pid, value: fmt(r.value) });
     add('golden', 'سرنخ طلایی', 'بیشترین سرنخی که به حدس درست رسید', best((x) => x.helped));
-    add('sniper', 'حدس‌زن تیزبین', 'بیشترین حدس درست', best((x) => x.correct));
+    add('sniper', 'حدس‌زننده‌ی تیزبین', 'بیشترین حدس درست', best((x) => x.correct));
     add('flash', 'برق‌آسا', 'سریع‌ترین حدس درست', best((x) => (x.fastest == null ? null : 1e7 - x.fastest), 0), (v) => `${((1e7 - v) / 1000).toFixed(1)} ثانیه`);
     add('twin', 'هم‌فکر', 'بیشترین سرنخ تکراری با هم‌تیمی‌ها', best((x) => x.dups));
     add('scissors', 'قیچی طلایی', 'بیشترین سرنخ خط‌خورده‌ی حریف', best((x) => x.strikes));

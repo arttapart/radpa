@@ -4,7 +4,6 @@ import '@fontsource/vazirmatn/500.css';
 import '@fontsource/vazirmatn/700.css';
 import '@fontsource/vazirmatn/900.css';
 import './style.css';
-import QRCode from 'qrcode';
 import { morph } from './morph.js';
 import { Session, savedSession, hostResumeData } from './session.js';
 import { play, toggleMute, isMuted, unlock } from './sound.js';
@@ -13,13 +12,10 @@ import { validateClue } from './fa.js';
 
 // ---------- ثابت‌ها و کمکی‌ها ----------
 const WEB_URL = 'https://arttapart.github.io/radpa/';
-const AVATARS = [
-  '🦊', '🐼', '🐯', '🦁', '🐸', '🐙', '🦉', '🐧', '🐢', '🦄', '🐝', '🐳', '🦔', '🐨', '🦩', '🐲',
-  '🐱', '🐶', '🐰', '🐻', '🐵', '🦋', '🐞', '🦖', '🐬', '🦀', '🦒', '🦓', '🐘', '🦜', '🐺', '🦝',
-  '😎', '🤠', '🥸', '🤓', '😈', '👻', '👽', '🤡', '🧙', '🧛', '🧜', '🥷', '👑', '🎩', '🌵', '🌻',
-  '🍉', '🍕', '🍩', '🌶️', '🥑', '🍄', '⚽', '🎸', '🎲', '🚀', '⭐', '🔥', '🌈', '💎', '🪐', '☕',
-];
+const ART = ['pomegranate', 'teapot', 'mooncat', 'sheep', 'dragon', 'saffron', 'owl', 'cactus', 'whale', 'ghost', 'robofox', 'hedgehog', 'camel', 'teafish', 'wizard', 'sun', 'pistachio', 'snail', 'octopus', 'egg'].map((k) => `img:${k}`);
+const AVATARS = ART;
 const TEAM = ['فیروزه', 'آجری'];
+const tn = (t) => esc(session.state?.teamNames?.[t] || TEAM[t]);
 const FA = '۰۱۲۳۴۵۶۷۸۹';
 const fa = (n) => String(n).replace(/\d/g, (d) => FA[d]);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -31,15 +27,17 @@ const buzz = (p) => { try { navigator.vibrate?.(p); } catch {} };
 const params = new URLSearchParams(location.search);
 const ui = {
   name: lsGet('radpa.name', ''),
-  avatar: lsGet('radpa.avatar', AVATARS[Math.floor(Math.random() * AVATARS.length)]),
+  avatar: ((v) => (ART.includes(v) ? v : ART[Math.floor(Math.random() * ART.length)]))(lsGet('radpa.avatar', '')),
   code: (params.get('room') || '').replace(/\D/g, '').slice(0, 4),
   error: '',
   busy: false,
   clue: '',
   guess: '',
   rules: false,
+  avatarsOpen: false,
+  teamEdit: null,
+  teamName: '',
   toast: '',
-  qr: {},
 };
 
 const app = document.getElementById('app');
@@ -56,18 +54,27 @@ const icon = {
   sound: '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>',
   mute: '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M22 9l-6 6M16 9l6 6"/></svg>',
   bot: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 4v4"/><circle cx="9" cy="14" r="1.2" fill="currentColor"/><circle cx="15" cy="14" r="1.2" fill="currentColor"/></svg>',
+  plus: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+  edit: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>',
   check: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>',
 };
 
-const YARN = '<svg class="yarn" viewBox="0 0 32 32" aria-hidden="true"><circle cx="13" cy="13" r="10" fill="currentColor"/><path d="M6 9.5c4 2 10 2 14-1M4.5 15c5 2.5 12 2.5 17-1M8 20.5c3 1.2 8 1 11-1" stroke="#fff" stroke-opacity=".5" stroke-width="1.4" fill="none" stroke-linecap="round"/><path class="yarn-tail" d="M20 21c3 3 1 6 4 7s5-2 6-1" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>';
+const QUICK = 11;
+const PEEK = '<img class="peek" src="./img/peek.webp" alt="چشم‌ها را ببند">';
 const logo = (size = 'lg') => `
-  <div class="logo logo-${size}" aria-label="تک‌سرنخ">
-    <span class="logo-word">تک‌سرنخ</span>${YARN}
-  </div>`;
+  <h1 class="logo logo-${size}" aria-label="تک‌سرنخ">
+    <img class="logo-img light" src="./img/logo.webp" alt="تک‌سرنخ">
+    <img class="logo-img dark" src="./img/logo-dark.webp" alt="" aria-hidden="true">
+  </h1>`;
 
 const muteBtn = () => `<button class="icon-btn" data-act="mute" aria-label="صدا">${isMuted() ? icon.mute : icon.sound}</button>`;
 
-function avatarOf(p) { return `<span class="av">${esc(p?.avatar || '🙂')}</span>`; }
+// آواتار: یا شکلک، یا تصویر اختصاصی با پیشوند img:
+function avHtml(a) {
+  const m = /^img:([a-z]+)$/.exec(a || '');
+  return m ? `<img class="av-img" src="./av/${m[1]}.webp" alt="" draggable="false">` : esc(a || '🙂');
+}
+function avatarOf(p) { return `<span class="av">${avHtml(p?.avatar)}</span>`; }
 function nameOf(id) { return esc(session.state?.players[id]?.name || '؟'); }
 
 function timer(deadline, total) {
@@ -95,7 +102,8 @@ function viewHome() {
         <input id="name" data-model="name" maxlength="16" autocomplete="off" placeholder="مثلاً سارا" value="${esc(ui.name)}">
       </label>
       <div class="avatars" role="radiogroup" aria-label="نماد">
-        ${AVATARS.map((a) => `<button class="avatar ${a === ui.avatar ? 'on' : ''}" data-act="avatar" data-v="${a}" aria-label="${a}">${a}</button>`).join('')}
+        ${quickAvatars().map((a) => `<button class="avatar ${a === ui.avatar ? 'on' : ''}" data-act="avatar" data-v="${a}" aria-label="آواتار">${avHtml(a)}</button>`).join('')}
+        <button class="avatar more" data-act="avatars" aria-label="همه‌ی آواتارها">${icon.plus}</button>
       </div>
     </div>
 
@@ -116,40 +124,68 @@ function viewHome() {
     ${ui.error ? `<p class="error shake" data-key="err-${esc(ui.error)}">${esc(ui.error)}</p>` : ''}
     ${ui.busy ? `<p class="muted center pulse">در حال اتصال…</p>` : ''}
 
-    <button class="link" data-act="rules">بازی چطوری است؟</button>
+    <button class="link" data-act="rules">راهنمای بازی</button>
   </section>`;
 }
 
 function viewRules() {
   return `
   <div class="overlay" data-act="rules-close" data-key="rules">
-    <div class="sheet" data-stop>
-      <h2>قانون‌های تک‌سرنخ</h2>
-      <ol class="rules">
-        <li>بازیکن‌ها دو تیم می‌شوند. در هر نوبت، یک نفر از یک تیم <b>حدس‌زن</b> است و واژه را نمی‌بیند. تا همه‌ی اعضای تیم یک‌بار حدس نزده‌اند، کسی دوباره حدس‌زن نمی‌شود.</li>
-        <li>هم‌تیمی‌هایش واژه را می‌بینند و هر کدام <b>فقط یک کلمه</b> سرنخ می‌نویسند.</li>
-        <li>سرنخ‌های تکراری یا خیلی شبیه به هم خودکار <b>خط می‌خورند</b>.</li>
-        <li>تیم <b>حریف</b> سرنخ‌ها را می‌بیند و می‌تواند خط بزند؛ سرنخی که <b>بیشتر</b> اعضای حریف خطش بزنند حذف می‌شود و حدس‌زن آن را نمی‌بیند.</li>
-        <li>بعد از تأیید حریف، سرنخ‌های باقی‌مانده به حدس‌زن می‌رسد. حدس درست یعنی <b>یک امتیاز</b>.</li>
-        <li>اگر حدس نزدیک باشد (مثلاً جمع یا غلط تایپی)، همه رأی می‌دهند که قبول است یا نه.</li>
+    <div class="sheet guide" data-stop>
+      <h2>راهنمای بازی</h2>
+      <p class="guide-lead">دو تیم رقابت می‌کنند. هم‌تیمی‌ها با سرنخ‌های <b>یک‌کلمه‌ای</b> کمک می‌کنند حدس‌زننده‌ی تیمشان واژه‌ی مخفی را پیدا کند. تیمی که حدس درست بیشتری بزند برنده است.</p>
+      <h3>شروع</h3>
+      <ul class="guide-list">
+        <li>یک نفر <b>اتاق می‌سازد</b> و کد چهار رقمی را به بقیه می‌دهد. بقیه با همان کد <b>وارد</b> می‌شوند.</li>
+        <li>میزبان تیم‌ها را می‌چیند. با لمس اسم تیم می‌شود اسمش را عوض کرد.</li>
+      </ul>
+      <h3>هر نوبت</h3>
+      <ol class="guide-steps">
+        <li><b>حدس‌زننده</b> مشخص می‌شود و واژه را نمی‌بیند. تا همه‌ی تیم یک‌بار حدس نزده‌اند، کسی دوباره حدس‌زننده نمی‌شود.</li>
+        <li>هم‌تیمی‌ها از بین <b>سه واژه</b> یکی را انتخاب می‌کنند. انتخاب بیشترِ تیم برنده است.</li>
+        <li>هر هم‌تیمی <b>فقط یک کلمه</b> سرنخ می‌نویسد. سرنخ‌های تکراری خودکار خط می‌خورند.</li>
+        <li>تیم <b>حریف</b> سرنخ‌ها را بررسی می‌کند. سرنخی که بیشترِ حریف خطش بزنند حذف می‌شود.</li>
+        <li>سرنخ‌های باقی‌مانده، با اسم نویسنده، به حدس‌زننده می‌رسد و او حدسش را می‌نویسد.</li>
+        <li>حدس درست یعنی <b>یک امتیاز</b>. اگر حدس نزدیک باشد (مثلاً جمع یا غلط تایپی)، همه رأی می‌دهند.</li>
       </ol>
-      <button class="btn primary" data-act="rules-close">فهمیدم</button>
+      <h3>نکته</h3>
+      <p class="guide-tip">سرنخ خیلی واضح را حریف خط می‌زند و سرنخ تکراری هم حذف می‌شود؛ پس سرنخی بنویس که فقط هم‌تیمی‌ات بفهمد.</p>
+      <button class="btn primary big" data-act="rules-close">فهمیدم</button>
     </div>
   </div>`;
 }
 
-// ---------- لابی ----------
-function qrFor(code) {
-  if (ui.qr[code]) return ui.qr[code];
-  ui.qr[code] = '';
-  const css = getComputedStyle(document.documentElement);
-  QRCode.toDataURL(`${WEB_URL}?room=${code}`, {
-    margin: 0, width: 360, errorCorrectionLevel: 'M',
-    color: { dark: css.getPropertyValue('--ink').trim() || '#111', light: '#0000' },
-  }).then((u) => { ui.qr[code] = u; render(); });
-  return '';
+function viewAvatars() {
+  return `
+  <div class="overlay" data-act="avatars-close" data-key="avatars">
+    <div class="sheet" data-stop>
+      <h2>آواتارت را انتخاب کن</h2>
+      <div class="avatars all" role="radiogroup" aria-label="همه‌ی آواتارها">
+        ${AVATARS.map((a) => `<button class="avatar ${a === ui.avatar ? 'on' : ''}" data-act="avatar-pick" data-v="${a}" aria-label="آواتار">${avHtml(a)}</button>`).join('')}
+      </div>
+    </div>
+  </div>`;
 }
 
+function viewTeamName() {
+  const t = ui.teamEdit;
+  return `
+  <div class="overlay" data-act="team-close" data-key="team-${t}">
+    <form class="sheet" data-stop data-form="teamname">
+      <h2>اسم تیم</h2>
+      <input id="teamname" data-model="teamName" maxlength="14" autocomplete="off" placeholder="مثلاً ستاره‌ها" value="${esc(ui.teamName)}">
+      <button class="btn primary big ${t ? 'tc-1' : 'tc-0'}" ${ui.teamName.trim() ? '' : 'disabled'}>ذخیره</button>
+    </form>
+  </div>`;
+}
+
+function quickAvatars() {
+  const q = AVATARS.slice(0, QUICK);
+  if (!q.includes(ui.avatar)) q[QUICK - 1] = ui.avatar;
+  return q;
+}
+
+// ---------- لابی ----------
 function playerChip(p, host, canEdit) {
   const s = session.state;
   return `<li class="chip ${p.online ? '' : 'off'} ${p.id === session.id ? 'me' : ''}" data-key="pl-${p.id}">
@@ -172,11 +208,15 @@ function stepper(label, key, value, step, unit) {
   </div>`;
 }
 
+function canName(t) {
+  const me = session.state.players[session.id];
+  return session.role === 'host' || me?.team === t;
+}
+
 function viewLobby() {
   const s = session.state;
   const isHost = session.role === 'host';
   const players = Object.values(s.players).sort((a, b) => a.joinedAt - b.joinedAt);
-  const qr = qrFor(s.code);
   const st = s.settings;
   const reason = isHost ? session.game.canStart() : null;
   return `
@@ -194,14 +234,13 @@ function viewLobby() {
         <b class="digits code-big">${[...fa(s.code)].map((d, i) => `<i style="--i:${i}">${d}</i>`).join('')}</b>
         <button class="btn ghost small" data-act="share">${icon.share}<span>دعوت دوستان</span></button>
       </div>
-      <div class="qr">${qr ? `<img src="${qr}" alt="QR">` : '<span class="qr-ph"></span>'}</div>
     </div>
 
-    <div class="teams">
+    <div class="teams ${Date.now() - (ui.shuffling || 0) < 900 ? 'shuffling' : ''}">
       ${[0, 1].map((t) => {
         const list = players.filter((p) => p.team === t);
         return `<div class="team team-${t}">
-          <div class="team-head"><span class="dot"></span>تیم ${TEAM[t]}<span class="count">${fa(list.length)}</span></div>
+          <button class="team-head" data-act="team-edit" data-v="${t}" ${canName(t) ? '' : 'disabled'}><span class="team-name">تیم ${tn(t)}</span>${canName(t) ? `<span class="edit">${icon.edit}</span>` : ''}<span class="count">${fa(list.length)}</span></button>
           <ul class="chips">${list.map((p) => playerChip(p, s.hostId, isHost)).join('') || '<li class="empty">هنوز کسی نیست</li>'}</ul>
           ${isHost ? `<button class="add-bot" data-act="bot" data-v="${t}">${icon.bot}<span>افزودن ربات</span></button>` : ''}
         </div>`;
@@ -238,9 +277,9 @@ function scoreboard() {
   const total = s.settings.rounds;
   const round = Math.min(total, Math.floor(s.turnNo / 2) + 1);
   return `<div class="scoreboard">
-    <div class="score team-0 ${t?.team === 0 ? 'active' : ''}"><span>تیم ${TEAM[0]}</span><b data-key="sc0-${s.scores[0]}" class="pop">${fa(s.scores[0])}</b></div>
+    <div class="score team-0 ${t?.team === 0 ? 'active' : ''}"><span>تیم ${tn(0)}</span><b data-key="sc0-${s.scores[0]}" class="pop">${fa(s.scores[0])}</b></div>
     <div class="round"><small>دور</small><b>${fa(round)}<span> از ${fa(total)}</span></b></div>
-    <div class="score team-1 ${t?.team === 1 ? 'active' : ''}"><span>تیم ${TEAM[1]}</span><b data-key="sc1-${s.scores[1]}" class="pop">${fa(s.scores[1])}</b></div>
+    <div class="score team-1 ${t?.team === 1 ? 'active' : ''}"><span>تیم ${tn(1)}</span><b data-key="sc1-${s.scores[1]}" class="pop">${fa(s.scores[1])}</b></div>
   </div>`;
 }
 
@@ -270,7 +309,7 @@ function clueList(t, mode) {
   if (!items.length) {
     return `<p class="empty-clues">${mode === 'guesser' ? 'همه‌ی سرنخ‌ها حذف شدند! فقط می‌شود حدس شانسی زد.' : 'سرنخی نوشته نشد.'}</p>`;
   }
-  return `<ul class="clues">${items.map((c, i) => {
+  return `<ul class="clues m-${mode}">${items.map((c, i) => {
     const mine = c.strikes.includes(session.id);
     const cls = [c.dup ? 'dup' : '', c.removed ? 'removed' : '', mine ? 'mine' : ''].join(' ');
     let tag = '';
@@ -301,7 +340,7 @@ function viewPick(t, r) {
         return `<li style="--i:${i}" data-key="op-${i}">
           <button class="option opt-${i} ${mine === i ? 'on' : ''}" ${done ? 'disabled' : `data-act="pick" data-v="${i}"`}>
             <b>${esc(w)}</b>
-            <span class="voters">${voters.map((p) => `<i>${esc(p?.avatar || '')}</i>`).join('')}</span>
+            <span class="voters">${voters.map((p) => `<span class="voter" data-key="vt-${i}-${p?.id}"><i>${avHtml(p?.avatar)}</i><small>${esc(p?.name || '')}</small></span>`).join('')}</span>
             ${mine === i ? `<span class="tick">${icon.check}</span>` : ''}
           </button>
         </li>`;
@@ -313,8 +352,8 @@ function viewPick(t, r) {
       <p class="hint center">انتخاب بیشترِ تیم، واژه‌ی اصلی می‌شود. زمان بعد از تأیید همه شروع می‌شود.</p>`;
   }
   return `<div class="center-block">
-    <div class="eyes">${r === 'guesser' ? '🙈' : '🤔'}</div>
-    <h2>${r === 'guesser' ? 'تو حدس‌زنی!' : `تیم ${TEAM[t.team]} دارد واژه انتخاب می‌کند`}</h2>
+    ${r === 'guesser' ? PEEK : '<div class="eyes">🤔</div>'}
+    <h2>${r === 'guesser' ? 'تو باید حدس بزنی!' : `تیم ${tn(t.team)} دارد واژه انتخاب می‌کند`}</h2>
     <p class="muted">${r === 'guesser' ? 'چشم‌هایت را ببند. هم‌تیمی‌هایت دارند واژه انتخاب می‌کنند.' : 'وقتی واژه انتخاب شد، تو هم آن را می‌بینی.'}</p>
     ${statusRow(pickers, (p) => t.pickDone.includes(p.id))}
   </div>`;
@@ -326,8 +365,8 @@ function viewClue(t, r) {
   const written = (p) => !!t.clues[p.id];
   if (r === 'guesser') {
     return `<div class="center-block">
-      <div class="eyes">🙈</div>
-      <h2>تو حدس‌زنی!</h2>
+      ${PEEK}
+      <h2>تو باید حدس بزنی!</h2>
       <p class="muted">چشم‌هایت را ببند. هم‌تیمی‌هایت دارند سرنخ می‌نویسند.</p>
       ${statusRow(team, written)}
     </div>`;
@@ -354,7 +393,7 @@ function viewClue(t, r) {
       ${statusRow(team, written)}`;
   }
   return `
-    <p class="role-line">تیم ${TEAM[t.team]} سرنخ می‌نویسد؛ آماده‌ی خط زدن باش</p>
+    <p class="role-line">تیم ${tn(t.team)} سرنخ می‌نویسد؛ آماده‌ی خط زدن باش</p>
     ${wordCard(t.word)}
     ${statusRow(team, written)}
     <p class="muted center">وقتی همه نوشتند، سرنخ‌ها را می‌بینی و می‌توانی آن‌هایی را که زیادی لو می‌دهند خط بزنی.</p>`;
@@ -383,7 +422,7 @@ function viewFilter(t, r) {
         : `<button class="btn primary big tc-${1 - t.team}" data-act="confirm">تأیید</button>`}`;
   }
   return `
-    <p class="role-line">تیم ${TEAM[1 - t.team]} دارد سرنخ‌ها را خط می‌زند</p>
+    <p class="role-line">تیم ${tn(1 - t.team)} در حال بررسی و تأیید سرنخ‌هاست</p>
     ${wordCard(t.word, true)}
     ${clueList(t, 'view')}
     ${statusRow(opp, (p) => t.confirms.includes(p.id))}`;
@@ -419,9 +458,9 @@ function guesserBar(t) {
   const g = s.players[t.guesserId];
   const me = t.guesserId === session.id;
   return `<div class="guesser-bar team-${t.team} ${me ? 'me' : ''}" data-key="gb-${t.id}">
-    <span class="gb-label">🎯 حدس‌زن</span>
+    <span class="gb-label">🎯 حدس‌زننده</span>
     ${avatarOf(g)}<b>${me ? 'تو' : esc(g?.name || '؟')}</b>
-    <span class="gb-team">تیم ${TEAM[t.team]}</span>
+    <span class="gb-team">تیم ${tn(t.team)}</span>
   </div>`;
 }
 
@@ -445,7 +484,7 @@ function viewReveal(t) {
   const s = session.state;
   const last = s.turnNo + 1 >= s.settings.rounds * 2;
   const map = {
-    correct: ['درست بود!', `یک امتیاز برای تیم ${TEAM[t.team]}`, 'win'],
+    correct: ['درست بود!', `یک امتیاز برای تیم ${tn(t.team)}`, 'win'],
     wrong: ['اشتباه بود', 'امتیازی نگرفتید', 'lose'],
     giveup: ['نمی‌دانست', 'امتیازی نگرفتید', 'lose'],
     timeout: ['وقت تمام شد', 'امتیازی نگرفتید', 'lose'],
@@ -475,8 +514,8 @@ function viewEnd() {
   return `
   <section class="screen end" data-key="end">
     <div class="winner ${winner >= 0 ? `team-${winner}` : ''}">
-      <div class="trophy">${winner >= 0 ? '🏆' : '🤝'}</div>
-      <h1>${winner >= 0 ? `تیم ${TEAM[winner]} برد!` : 'مساوی!'}</h1>
+      ${winner >= 0 ? '<img class="trophy-img" src="./img/trophy.webp" alt="جام">' : '<div class="trophy">🤝</div>'}
+      <h1>${winner >= 0 ? `تیم ${tn(winner)} برد!` : 'مساوی!'}</h1>
       <p class="final digits">${fa(a)} <span>—</span> ${fa(b)}</p>
     </div>
     ${s.awards?.length ? `<h3 class="awards-title">جایزه‌ها</h3>
@@ -528,7 +567,7 @@ function view() {
   else main = viewGame();
   const banner = session.role === 'guest' && session.hostLost && session.status === 'ready'
     ? `<div class="banner" data-key="lost">ارتباط با میزبان قطع شده؛ منتظر برگشتش هستیم…</div>` : '';
-  return `${banner}${main}${ui.rules ? viewRules() : ''}${ui.toast ? `<div class="toast" data-key="toast-${esc(ui.toast)}">${esc(ui.toast)}</div>` : ''}`;
+  return `${banner}${main}${ui.rules ? viewRules() : ''}${ui.avatarsOpen ? viewAvatars() : ''}${ui.teamEdit != null && session.state?.phase === 'lobby' ? viewTeamName() : ''}${ui.toast ? `<div class="toast" data-key="toast-${esc(ui.toast)}">${esc(ui.toast)}</div>` : ''}`;
 }
 
 function render() {
@@ -602,6 +641,11 @@ const actions = {
     else doJoin(sv.code);
   },
   rules: () => { ui.rules = true; },
+  avatars: () => { ui.avatarsOpen = true; },
+  'avatars-close': () => { ui.avatarsOpen = false; },
+  'avatar-pick': (v) => { ui.avatar = v; lsSet('radpa.avatar', v); ui.avatarsOpen = false; },
+  'team-edit': (v) => { const t = Number(v); if (!canName(t)) return; ui.teamEdit = t; ui.teamName = session.state.teamNames?.[t] || TEAM[t]; setTimeout(() => document.getElementById('teamname')?.select(), 60); },
+  'team-close': () => { ui.teamEdit = null; },
   'rules-close': () => { ui.rules = false; },
   leave: () => {
     if (session.state && session.state.phase !== 'lobby' && session.state.phase !== 'end' && !confirmLeave()) return;
@@ -617,7 +661,7 @@ const actions = {
       else { await navigator.clipboard.writeText(`${text}\n${url}`); toast('لینک دعوت کپی شد'); }
     } catch {}
   },
-  shuffle: () => session.hostDo((g) => g.shuffleTeams()),
+  shuffle: () => { ui.shuffling = Date.now(); session.hostDo((g) => g.shuffleTeams()); },
   move: (v) => session.hostDo((g) => g.movePlayer(v)),
   kick: (v) => session.hostDo((g) => g.kick(v)),
   set: (v, el) => session.hostDo((g) => g.updateSettings({ [el.dataset.k]: Number(v) })),
@@ -688,6 +732,11 @@ app.addEventListener('submit', (e) => {
     ui.clue = '';
     buzz(15);
     play('submit');
+  } else if (f === 'teamname') {
+    const name = ui.teamName.trim().replace(/^تیم\s+/, '').slice(0, 14);
+    if (name) session.act({ type: 'teamname', team: ui.teamEdit, name });
+    ui.teamEdit = null;
+    play('submit');
   } else if (f === 'guess') {
     if (!ui.guess.trim()) return;
     session.act({ type: 'guess', text: ui.guess });
@@ -713,7 +762,7 @@ setInterval(() => {
     if (num.textContent !== txt) {
       num.textContent = txt;
       if (sec <= 5 && sec > 0) { buzz(8); play('urgent'); }
-      else if (sec <= 10 && sec > 0) play('tick');
+      else if (sec <= 10 && sec > 0) { play('tick'); buzz(4); }
     }
     el.classList.toggle('urgent', sec <= 10);
     el.querySelector('.timer-bar span').style.transform = `scaleX(${Math.max(0, Math.min(1, left / total))})`;
@@ -723,3 +772,8 @@ setInterval(() => {
 render();
 
 if (params.get('net') === 'local') window.__radpa = session;
+
+// نسخه‌ی وب نصب‌شدنی (PWA) — فقط در مرورگر، نه داخل برنامه‌ی اندروید
+if ('serviceWorker' in navigator && !window.Capacitor?.isNativePlatform?.() && location.protocol === 'https:') {
+  addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+}

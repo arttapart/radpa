@@ -2,7 +2,7 @@
 export function confetti({ count = 120, colors } = {}) {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const css = getComputedStyle(document.documentElement);
-  const cols = colors || ['--a', '--b', '--ok', '--c1', '--c3'].map((v) => css.getPropertyValue(v).trim()).filter(Boolean);
+  const cols = colors || ['--a', '--b', '--gold', '--lapis', '--a'].map((v) => css.getPropertyValue(v).trim()).filter(Boolean);
   const cv = document.createElement('canvas');
   cv.className = 'confetti';
   const dpr = Math.min(2, devicePixelRatio || 1);
@@ -18,9 +18,10 @@ export function confetti({ count = 120, colors } = {}) {
     vy: -Math.random() * 14 - 4,
     r: Math.random() * Math.PI,
     vr: (Math.random() - 0.5) * 0.4,
-    w: 6 + Math.random() * 6,
-    h: 8 + Math.random() * 8,
+    w: 7 + Math.random() * 6,
+    h: 0,
     c: cols[Math.floor(Math.random() * cols.length)],
+    tile: Math.random() < 0.5,
   }));
   const start = performance.now();
   (function frame(t) {
@@ -30,7 +31,11 @@ export function confetti({ count = 120, colors } = {}) {
       p.vy += 0.38; p.vx *= 0.99; p.x += p.vx; p.y += p.vy; p.r += p.vr;
       g.save(); g.translate(p.x, p.y); g.rotate(p.r);
       g.globalAlpha = Math.max(0, 1 - el / 2600);
-      g.fillStyle = p.c; g.fillRect(-p.w / 2, -p.h / 2, p.w, p.h * Math.abs(Math.cos(p.r * 2)));
+      g.fillStyle = p.c;
+      // کاشی‌های کوچک: نیمی لوزی، نیمی مربع که در هوا می‌چرخند
+      const k = Math.abs(Math.cos(p.r * 2));
+      if (p.tile) { g.rotate(Math.PI / 4); g.fillRect(-p.w / 2, -p.w / 2 * k, p.w, p.w * k); }
+      else g.fillRect(-p.w / 2, -p.w / 2, p.w, p.w * k);
       g.restore();
     }
     if (el < 2600) requestAnimationFrame(frame); else cv.remove();
