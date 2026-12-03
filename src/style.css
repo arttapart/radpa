@@ -27,7 +27,17 @@
   --disp: 'Lalezar', 'Vazirmatn', system-ui, sans-serif;
   --spring: cubic-bezier(.34, 1.56, .64, 1);
   --ease: cubic-bezier(.22, 1, .36, 1);
-  color-scheme: only light;
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  --bg: #0E1A26; --card: #16263A; --ink: #EAF2F1; --ink-2: #C9D6DA; --muted: #8FA3B2;
+  --line: #24384C; --soft: #1C2F44;
+  --a: #2BB8BD; --a-soft: #10333A; --b: #F07D45; --b-soft: #3A2116;
+  --ok: #3CC48A; --ok-soft: #12302A; --bad: #FF6B60; --bad-soft: #3A1A1C;
+  --lapis: #3558C8; --gold: #F2C14E; --tile: rgba(43, 184, 189, .05);
+  --c1: #2BB8BD; --c1-soft: #10333A; --c2: #2BB8BD; --c2-soft: #10333A; --c3: #2BB8BD; --c3-soft: #10333A;
+  --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 8px 24px rgba(0, 0, 0, .25);
+  color-scheme: dark;
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; background: var(--bg); color: var(--ink); }
@@ -620,7 +630,7 @@ input:focus { border-color: var(--a); box-shadow: 0 0 0 4px color-mix(in srgb, v
 .logo-img { display: block; height: auto; }
 .logo-lg .logo-img { width: min(78vw, 300px); animation: logoIn .8s var(--spring) both; }
 .logo-sm .logo-img { width: 112px; }
-.logo-img.dark { display: none !important; }
+.logo-img.dark { display: none; }
 @keyframes logoIn { 0% { transform: translateY(-18px) scale(.85) rotate(-3deg); opacity: 0; } 100% { transform: none; opacity: 1; } }
 .lobby .topbar .logo { flex: 1; }
 .lobby .topbar .spacer { display: none; }
@@ -695,3 +705,12 @@ input:focus { border-color: var(--a); box-shadow: 0 0 0 4px color-mix(in srgb, v
 .avatar .av-img { width: 78%; height: 78%; }
 .option .voter i { width: 40px; height: 40px; display: grid; place-items: center; }
 .awards .av .av-img { width: 80%; height: 80%; }
+
+/* پوسته‌ی تاریک انتخابی و دکمه‌ی آن */
+:root[data-theme="dark"] .logo { color: var(--ink); }
+:root[data-theme="dark"] .logo-img.light { display: none; }
+:root[data-theme="dark"] .logo-img.dark { display: block; }
+.home-head { position: relative; }
+.home-tools { position: absolute; top: 2px; inset-inline-end: 0; display: flex; gap: 8px; }
+.topbar .icon-btn[data-act=theme] { margin-inline-start: auto; }
+.topbar .icon-btn[data-act=theme] + .icon-btn[data-act=mute] { margin-inline-start: 8px; }
