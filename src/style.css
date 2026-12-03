@@ -371,3 +371,31 @@ input::placeholder { color: var(--muted); opacity: .7; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+/* ورود به اتاق — هم‌وزن با ساختن اتاق */
+.join-card { gap: 12px; transition: box-shadow .25s var(--ease); }
+.join-card.ready { box-shadow: 0 0 0 2px var(--ink), var(--shadow); }
+.join-title { margin: 0; font-size: 17px; text-align: center; }
+.join-card .code-input { height: 64px; font-size: 28px; width: 100%; }
+
+/* نوار همیشگی حدس‌زن */
+.guesser-bar { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 8px 14px; border-radius: 14px; font-size: 16px; }
+.guesser-bar.team-0 { background: var(--a-soft); }
+.guesser-bar.team-1 { background: var(--b-soft); }
+.guesser-bar b { font-weight: 900; font-size: 18px; }
+.guesser-bar.team-0 b { color: var(--a); }
+.guesser-bar.team-1 b { color: var(--b); }
+.gb-label, .gb-team { color: var(--muted); font-size: 13px; }
+.gb-team::before { content: '·'; margin-inline-end: 6px; }
+
+/* نام نویسنده‌ی سرنخ */
+.clue small.by { font-size: 13px; display: inline-flex; align-items: center; gap: 4px; }
+.clue small.by .av { font-size: 14px; }
+
+/* حدس بزرگ برای همه */
+.guess-card { background: var(--card); border-radius: var(--r); padding: 16px; text-align: center; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 2px; }
+.guess-card b { font-size: 52px; font-weight: 900; line-height: 1.25; word-break: break-word; }
+.guess-card.ok { box-shadow: 0 0 0 3px var(--ok), var(--shadow); }
+.guess-card.ok b { color: var(--ok); }
+.guess-card.no { box-shadow: 0 0 0 3px var(--bad), var(--shadow); }
+.guess-card.no b { color: var(--bad); }
