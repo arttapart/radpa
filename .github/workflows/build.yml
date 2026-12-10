@@ -70,6 +70,15 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
+      # نسخه‌ی ساخته‌شده‌ی وب در شاخه‌ی web: لیارا (مخزن gametable، games.json) صفحه‌های /taksarnakh/ را از این شاخه برمی‌دارد
+      - name: Publish built pages to the web branch (for Liara)
+        run: |
+          cd dist
+          git init -q -b web
+          git add -A
+          git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -qm "web build ${{ github.sha }}"
+          git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" web
+          rm -rf .git
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
