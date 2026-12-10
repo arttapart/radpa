@@ -3,8 +3,7 @@
 بازی گروهی و تیمی سرنخ یک‌کلمه‌ای، به فارسی، برای بازی آنلاین با گوشی.
 
 ## دانلود
-- **اندروید:** [آخرین نسخه‌ی APK](https://github.com/arttapart/radpa/releases/latest/download/radpa.apk)
-- **نسخه‌ی وب (آیفون و هر مرورگری، از داخل ایران):** https://gametable.liara.run/taksarnakh/
+- **اجرای آنلاین بازی (PWA، از داخل ایران):** https://gametable.liara.run/taksarnakh/
 - نسخه‌ی وب روی گیت‌هاب: https://arttapart.github.io/radpa/
 
 ## روند بازی
@@ -37,4 +36,4 @@ npm test
 npm run dev
 ```
 
-ساخت APK و انتشار وب خودکار با GitHub Actions انجام می‌شود (`.github/workflows/build.yml`).
+انتشار نسخه‌ی وب (PWA) خودکار با GitHub Actions انجام می‌شود (`.github/workflows/build.yml`).
