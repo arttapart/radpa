@@ -4,59 +4,82 @@
 //   onMessage(fn)                  دریافت پیام‌ها
 //   onPresence(fn(Set<id>))        فهرست آنلاین‌ها
 //   close()
-import { createClient } from '@supabase/supabase-js';
-
-export const SUPABASE_URL = 'https://mbqexxlmrtfwdcwupsxg.supabase.co';
-export const SUPABASE_KEY = 'sb_publishable_3OpKX6F8OvvuCly7La8Zcw_xOhvsMAY';
-
-let client = null;
-function sb() {
-  if (!client) {
-    client = createClient(SUPABASE_URL, SUPABASE_KEY, {
-      auth: { persistSession: false, autoRefreshToken: false },
-      realtime: { params: { eventsPerSecond: 30 } },
-    });
-  }
-  return client;
+// سرور بازی (لیارا): base از config.js می‌آید؛ base نسبی یعنی همین دامنه.
+const DEFAULT_BASE = 'https://gametable.liara.run/taksarnakh';
+export function serverBase() {
+  const b = (typeof window !== 'undefined' && window.TS_NET?.base) || DEFAULT_BASE;
+  return /^https?:/.test(b) ? b.replace(/\/$/, '') : location.origin + (b.startsWith('/') ? '' : '/') + b.replace(/\/$/, '');
 }
+export function relayUrl() { return serverBase().replace(/^http/, 'ws') + '/relay'; }
 
-class SupabaseTransport {
+// رله‌ی WebSocket سرور gametable: کانال با broadcast و presence (پیام‌ها فقط دست‌به‌دست می‌شوند؛ منطق بازی در گوشی میزبان است)
+class RelayTransport {
   constructor(room, myId) {
-    this.room = room;
+    this.topic = `radpa-${room}`;
     this.myId = myId;
     this.msgFns = [];
     this.presFns = [];
     this.statusFns = [];
+    this.closed = false;
+    this.tries = 0;
   }
   connect() {
     return new Promise((resolve, reject) => {
-      const ch = sb().channel(`radpa-${this.room}`, {
-        config: { broadcast: { self: false, ack: false }, presence: { key: this.myId } },
-      });
-      this.ch = ch;
-      ch.on('broadcast', { event: 'm' }, ({ payload }) => this.msgFns.forEach((f) => f(payload)));
-      ch.on('presence', { event: 'sync' }, () => {
-        const ids = new Set(Object.keys(ch.presenceState()));
-        this.presFns.forEach((f) => f(ids));
-      });
       let done = false;
-      const timer = setTimeout(() => { if (!done) { done = true; reject(new Error('timeout')); } }, 12000);
-      ch.subscribe(async (status) => {
-        this.statusFns.forEach((f) => f(status));
-        if (status === 'SUBSCRIBED') {
-          await ch.track({ at: Date.now() });
-          if (!done) { done = true; clearTimeout(timer); resolve(); }
-        } else if ((status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') && !done) {
-          done = true; clearTimeout(timer); reject(new Error(status));
-        }
-      });
+      const timer = setTimeout(() => { if (!done) { done = true; this.close(); reject(new Error('timeout')); } }, 12000);
+      this.onFirst = () => { if (!done) { done = true; clearTimeout(timer); resolve(); } };
+      this.open();
     });
   }
-  send(msg) { this.ch?.send({ type: 'broadcast', event: 'm', payload: msg }); }
+  open() {
+    if (this.closed) return;
+    let ws;
+    try { ws = new WebSocket(relayUrl()); } catch { return this.retry(); }
+    this.ws = ws;
+    ws.onopen = () => {
+      this.tries = 0;
+      ws.send(JSON.stringify({ topic: this.topic, op: 'join', pkey: this.myId }));
+      ws.send(JSON.stringify({ topic: this.topic, op: 'track', meta: { at: Date.now() } }));
+      this.statusFns.forEach((f) => f('SUBSCRIBED'));
+    };
+    ws.onmessage = (e) => {
+      let m; try { m = JSON.parse(e.data); } catch { return; }
+      if (m.topic !== this.topic) return;
+      if (m.op === 'bcast' && m.event === 'm') this.msgFns.forEach((f) => f(m.payload));
+      else if (m.op === 'pres') {
+        const ids = new Set(Object.keys(m.state || {}));
+        // اولین فهرست بعد از join هنوز خودمان را ندارد؛ منتظر فهرست بعد از track می‌مانیم
+        if (!ids.has(this.myId)) return;
+        this.presFns.forEach((f) => f(ids));
+        this.onFirst?.(); this.onFirst = null;
+      }
+    };
+    ws.onclose = () => {
+      if (this.ws !== ws) return;
+      this.ws = null;
+      this.statusFns.forEach((f) => f('CLOSED'));
+      this.retry();
+    };
+    ws.onerror = () => { try { ws.close(); } catch {} };
+  }
+  retry() {
+    if (this.closed) return;
+    const ms = Math.min(5000, 400 * 2 ** this.tries++);
+    clearTimeout(this.rt);
+    this.rt = setTimeout(() => this.open(), ms);
+  }
+  send(msg) {
+    if (this.ws?.readyState === 1) this.ws.send(JSON.stringify({ topic: this.topic, op: 'bcast', event: 'm', payload: msg }));
+  }
   onMessage(f) { this.msgFns.push(f); }
   onPresence(f) { this.presFns.push(f); }
   onStatus(f) { this.statusFns.push(f); }
-  close() { if (this.ch) sb().removeChannel(this.ch); this.ch = null; }
+  close() {
+    this.closed = true;
+    clearTimeout(this.rt);
+    const ws = this.ws; this.ws = null;
+    if (ws) { try { if (ws.readyState === 1) ws.send(JSON.stringify({ topic: this.topic, op: 'leave' })); ws.close(); } catch {} }
+  }
 }
 
 // ترنسپورت محلی برای تست روی یک مرورگر (چند زبانه): ?net=local
@@ -95,5 +118,5 @@ class LocalTransport {
 
 export function createTransport(room, myId) {
   const mode = new URLSearchParams(location.search).get('net');
-  return mode === 'local' ? new LocalTransport(room, myId) : new SupabaseTransport(room, myId);
+  return mode === 'local' ? new LocalTransport(room, myId) : new RelayTransport(room, myId);
 }

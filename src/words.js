@@ -1,9 +1,12 @@
 // بانک واژه: از سرور خوانده می‌شود تا بدون نصب دوباره قابل تغییر باشد.
 import { nearSame, normalize } from './fa.js';
+import { serverBase } from './net.js';
 
 const REPO = 'arttapart/radpa';
 const PATH = 'public/words.txt';
 const SOURCES = [
+  // سرور لیارا (از داخل ایران در دسترس): آخرین نسخه‌ی words.txt گیت‌هاب را می‌دهد
+  () => `${serverBase()}/words.txt?t=${Date.now()}`,
   () => `https://raw.githubusercontent.com/${REPO}/main/${PATH}?t=${Date.now()}`,
   () => `https://cdn.jsdelivr.net/gh/${REPO}@main/${PATH}`,
   () => `https://arttapart.github.io/radpa/words.txt?t=${Date.now()}`,

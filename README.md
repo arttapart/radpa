@@ -4,7 +4,8 @@
 
 ## دانلود
 - **اندروید:** [آخرین نسخه‌ی APK](https://github.com/arttapart/radpa/releases/latest/download/radpa.apk)
-- **نسخه‌ی وب (آیفون و هر مرورگری):** https://arttapart.github.io/radpa/
+- **نسخه‌ی وب (آیفون و هر مرورگری، از داخل ایران):** https://gametable.liara.run/taksarnakh/
+- نسخه‌ی وب روی گیت‌هاب: https://arttapart.github.io/radpa/
 
 ## روند بازی
 1. میزبان اتاق می‌سازد و کد ۴ رقمی یا QR را به بقیه نشان می‌دهد.
@@ -24,8 +25,10 @@
 ## فنی
 - رابط: HTML/CSS/JS ساده با Vite، فونت وزیرمتن، کاملاً راست‌به‌چپ.
 - اندروید: Capacitor.
-- شبکه: Supabase Realtime (Broadcast + Presence). گوشی میزبان مرجع حالت بازی است؛ جدول دیتابیس لازم نیست.
-- لایه‌ی شبکه در `src/net.js` جداست؛ برای رفتن به سرور خودتان فقط یک ترنسپورت تازه با همان رابط بنویسید.
+- شبکه: رله‌ی WebSocket سرور مشترک **gametable روی لیارا** (مخزن arttapart/gametable، مسیر `wss://gametable.liara.run/taksarnakh/relay`): کانال با Broadcast + Presence. گوشی میزبان مرجع حالت بازی است؛ سرور فقط پیام‌ها را دست‌به‌دست می‌کند. سوپابیس دیگر استفاده نمی‌شود.
+- آدرس سرور در `public/config.js` است؛ لایه‌ی شبکه در `src/net.js`.
+- بانک واژه را اپ اول از `https://gametable.liara.run/taksarnakh/words.txt` می‌گیرد (سرور لیارا آخرین نسخه‌ی `public/words.txt` همین مخزن را از گیت‌هاب می‌خواند)، بعد مستقیم از گیت‌هاب.
+- نسخه‌ی وب روی لیارا: https://gametable.liara.run/taksarnakh/ — هر push به main، نسخه‌ی ساخته‌شده را در شاخه‌ی `web` می‌گذارد؛ لیارا فقط بعد از یک push در مخزن gametable یا «استقرار دستی» در لیارا آن را برمی‌دارد.
 - تست محلی بدون اینترنت: `npm run dev` و باز کردن چند زبانه با `?net=local`.
 
 ```bash
